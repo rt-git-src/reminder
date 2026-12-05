@@ -31,7 +31,12 @@ class NotificationActionActivity : ComponentActivity() {
 
     private fun dispatchAction() {
         if (!getSystemService(KeyguardManager::class.java).isKeyguardLocked) {
-            sendBroadcast(Intent(intent).setClass(this, ReminderActionReceiver::class.java))
+            // Activity launch flags have different meanings on broadcasts.
+            // Forward only the action payload to the manifest receiver.
+            sendBroadcast(Intent(this, ReminderActionReceiver::class.java).apply {
+                data = intent.data
+                intent.extras?.let { putExtras(it) }
+            })
         }
         finish()
     }

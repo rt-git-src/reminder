@@ -81,6 +81,30 @@ class PrivacyAndBackupTest {
         }
     }
 
+    @Test fun notificationDoneMarksReminderFinished() = runBlocking {
+        val keyguard = context.getSystemService(KeyguardManager::class.java)
+        shell("input keyevent KEYCODE_WAKEUP")
+        shell("wm dismiss-keyguard")
+        assumeFalse("Unlock the emulator before testing notification actions", keyguard.isKeyguardLocked)
+        val repository = KoinPlatform.getKoin().get<ReminderRepository>()
+        val reminder = repository.insert(reminder().copy(level = Level.NORMAL))
+        val manager = context.getSystemService(NotificationManager::class.java)
+        try {
+            AndroidNotifications.ensureChannels(context)
+            AndroidNotifications.post(context, reminder, Level.NORMAL)
+            await { manager.activeNotifications.any { it.tag == AndroidNotifications.tag(reminder.id) } }
+            val posted = manager.activeNotifications.single { it.tag == AndroidNotifications.tag(reminder.id) }.notification
+            posted.actions.single { it.title.toString() == "Done" }.actionIntent.send()
+            await { runBlocking { repository.get(reminder.id)?.finished == true } }
+            await { manager.activeNotifications.none { it.tag == AndroidNotifications.tag(reminder.id) } }
+        } finally {
+            AndroidNotifications.cancel(context, reminder.id)
+            repository.get(reminder.id)?.let { current ->
+                repository.mutate(current.id, current.revision) { ReminderMutation.Delete }
+            }
+        }
+    }
+
     @Test fun fileReadEnforcesByteLimitAndUtf8RoundTrips() = runBlocking {
         val file = File(context.cacheDir, "bounded-import-test.yaml")
         val store = AndroidBackupFileStore(context)
