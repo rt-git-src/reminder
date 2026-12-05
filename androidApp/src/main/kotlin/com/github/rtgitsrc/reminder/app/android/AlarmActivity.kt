@@ -118,7 +118,6 @@ class AlarmActivity : ComponentActivity() {
                             AlarmScreen(
                                 reminder = reminder,
                                 zone = state.zone,
-                                contentHidden = locked,
                                 error = state.error,
                                 onDone = { afterUnlock { viewModel.done { accepted() } } },
                                 onInOneHour = { viewModel.inOneHour { accepted() } },

@@ -99,21 +99,8 @@ object AndroidNotifications {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.areNotificationsEnabled().not()) return
 
-        // Keep system surfaces generic even when the user enables lock-screen
-        // previews. Details are available in the unlocked editor/urgent activity.
-        val title = context.getString(R.string.notification_fallback_body)
-        val body = context.getString(R.string.notification_unlock)
-
-        val publicVersion = Notification.Builder(context, channelFor(level, silent))
-            .setSmallIcon(android.R.drawable.ic_popup_reminder)
-            .setContentTitle(context.getString(R.string.notification_fallback_body))
-            .setContentText(context.getString(R.string.notification_unlock))
-            .setContentIntent(editorIntent(context, reminder))
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
-        if (reminder.repeat == null) {
-            publicVersion.addAction(action(context, reminder, ReminderActionNames.SNOOZE_HOUR,
-                context.getString(R.string.action_snooze_hour)))
-        }
+        val title = reminder.title.ifBlank { context.getString(R.string.notification_no_title) }
+        val body = reminder.notes.ifBlank { context.getString(R.string.notification_fallback_body) }
         val builder = Notification.Builder(context, channelFor(level, silent))
             .setSmallIcon(android.R.drawable.ic_popup_reminder)
             .setContentTitle(title)
@@ -121,8 +108,7 @@ object AndroidNotifications {
             .setStyle(Notification.BigTextStyle().bigText(body))
             .setContentIntent(editorIntent(context, reminder))
             .setAutoCancel(true)
-            .setVisibility(Notification.VISIBILITY_PRIVATE)
-            .setPublicVersion(publicVersion.build())
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setCategory(if (level == Level.URGENT && !silent) Notification.CATEGORY_ALARM else Notification.CATEGORY_REMINDER)
             .setShowWhen(true)
 

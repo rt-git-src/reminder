@@ -40,10 +40,8 @@ import com.github.rtgitsrc.reminder.ui.resources.alarm_repeat
 import com.github.rtgitsrc.reminder.ui.resources.alarm_urgent
 import com.github.rtgitsrc.reminder.ui.resources.done
 import com.github.rtgitsrc.reminder.ui.resources.in_one_hour
-import com.github.rtgitsrc.reminder.ui.resources.private_reminder
 import com.github.rtgitsrc.reminder.ui.resources.save_failed
 import com.github.rtgitsrc.reminder.ui.resources.tomorrow
-import com.github.rtgitsrc.reminder.ui.resources.unlock_details
 import com.github.rtgitsrc.reminder.ui.theme.LocalReminderColors
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -57,14 +55,13 @@ fun AlarmScreen(
     onInOneHour: () -> Unit,
     onTomorrow: () -> Unit,
     onRepeat: () -> Unit,
-    contentHidden: Boolean = false,
     error: Boolean = false,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val actionHeight = maxHeight * 0.6f
         Column(Modifier.fillMaxSize().padding(horizontal = 24.dp)) {
             AlarmDetails(
-                reminder, zone, contentHidden,
+                reminder, zone,
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
             )
             // Actions remain separate from long content. They can themselves scroll
@@ -87,7 +84,7 @@ fun AlarmScreen(
 }
 
 @Composable
-private fun AlarmDetails(reminder: Reminder, zone: TimeZone, hidden: Boolean, modifier: Modifier) {
+private fun AlarmDetails(reminder: Reminder, zone: TimeZone, modifier: Modifier) {
     val colors = LocalReminderColors.current
     val local = reminder.effectiveTime.toLocalDateTime(zone)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
@@ -117,12 +114,11 @@ private fun AlarmDetails(reminder: Reminder, zone: TimeZone, hidden: Boolean, mo
         }
         Spacer(Modifier.height(20.dp))
         Text(
-            if (hidden) stringResource(Res.string.private_reminder) else reminder.title,
+            reminder.title,
             color = colors.text, fontSize = 33.sp, fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
         )
-        val note = if (hidden) stringResource(Res.string.unlock_details)
-            else reminder.notes.lineSequence().firstOrNull()?.trim().orEmpty()
+        val note = reminder.notes
         if (note.isNotEmpty()) {
             Spacer(Modifier.height(14.dp))
             Text(note, color = colors.textDim, fontSize = 16.sp, textAlign = TextAlign.Center)

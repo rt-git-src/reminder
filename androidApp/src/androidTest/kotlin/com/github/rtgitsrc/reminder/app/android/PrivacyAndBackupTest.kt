@@ -50,18 +50,20 @@ class PrivacyAndBackupTest {
             now, TimeZone.UTC, null, Level.URGENT, null, false, null, now, "test-revision")
     }
 
-    @Test fun notificationsNeverContainSensitiveContentEvenWithSystemPreviewsEnabled() {
+    @Test fun notificationsShowReminderDetailsOnLockScreen() {
         val reminder = reminder()
         val manager = context.getSystemService(NotificationManager::class.java)
         assertTrue("Grant notification permission before running device tests", manager.areNotificationsEnabled())
         try {
             AndroidNotifications.ensureChannels(context)
-            AndroidNotifications.post(context, reminder, Level.NORMAL)
-            val posted = manager.activeNotifications.single { it.tag == AndroidNotifications.tag(reminder.id) }.notification
-            assertEquals(Notification.VISIBILITY_PRIVATE, posted.visibility)
-            for (notification in listOf(posted, posted.publicVersion)) {
-                assertEquals("Reminder", notification.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
-                assertFalse(notification.extras.toString().contains("PRIVATE"))
+            for ((level, silent) in listOf(Level.NORMAL to false, Level.IMPORTANT to false,
+                Level.URGENT to false, Level.URGENT to true)) {
+                AndroidNotifications.post(context, reminder, level, silent = silent)
+                val posted = manager.activeNotifications.single { it.tag == AndroidNotifications.tag(reminder.id) }.notification
+                assertEquals(Notification.VISIBILITY_PUBLIC, posted.visibility)
+                assertEquals(reminder.title, posted.extras.getCharSequence(Notification.EXTRA_TITLE).toString())
+                assertEquals(reminder.notes, posted.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+                assertEquals(reminder.notes, posted.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString())
             }
         } finally {
             AndroidNotifications.cancel(context, reminder.id)
@@ -92,7 +94,7 @@ class PrivacyAndBackupTest {
         }
     }
 
-    @Test fun urgentActivityRedactsWhileLockedAndRevealsAfterUnlock() = runBlocking {
+    @Test fun urgentActivityShowsDetailsWhileLockedAndAfterUnlock() = runBlocking {
         val keyguard = context.getSystemService(KeyguardManager::class.java)
         assumeFalse("Use an emulator without a PIN for this automated transition check", keyguard.isDeviceSecure)
         val koin = KoinPlatform.getKoin()
@@ -114,11 +116,12 @@ class PrivacyAndBackupTest {
                 .putExtra(EXTRA_REVISION, reminder.revision)
                 .putExtra(EXTRA_SESSION_TOKEN, token))
             await {
-                if (!visibleText().contains("Unlock to view reminder details")) scrollContent()
-                visibleText().contains("Unlock to view reminder details")
+                if (!visibleText().contains(reminder.notes)) scrollContent()
+                visibleText().contains(reminder.notes)
             }
-            assertFalse(visibleText().contains(reminder.title))
-            assertFalse(visibleText().contains(reminder.notes))
+            assertTrue(keyguard.isKeyguardLocked)
+            assertTrue(visibleText().contains(reminder.title))
+            assertTrue(visibleText().contains(reminder.notes))
             context.sendBroadcast(Intent(context, ReminderActionReceiver::class.java)
                 .putExtra(EXTRA_REMINDER_ID, reminder.id)
                 .putExtra(EXTRA_REVISION, reminder.revision)
