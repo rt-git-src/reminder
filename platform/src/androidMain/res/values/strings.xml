@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_normal">Reminders</string>
+    <string name="channel_normal_desc">Ordinary reminder alerts</string>
+    <string name="channel_important">Important reminders</string>
+    <string name="channel_important_desc">High-priority reminder alerts</string>
+    <string name="channel_urgent">Urgent reminders</string>
+    <string name="channel_urgent_desc">Alarm-like urgent alerts</string>
+    <string name="channel_urgent_silent">Urgent follow-ups</string>
+    <string name="channel_urgent_silent_desc">Silent follow-up after an urgent alert stops</string>
+    <string name="action_done">Done</string>
+    <string name="action_snooze_hour">In 1 hour</string>
+    <string name="action_tomorrow">Tomorrow</string>
+    <string name="action_repeat">Repeat</string>
+    <string name="notification_no_title">(No title)</string>
+    <string name="notification_fallback_body">Reminder</string>
+    <string name="notification_unlock">Unlock to view reminder details</string>
+</resources>
