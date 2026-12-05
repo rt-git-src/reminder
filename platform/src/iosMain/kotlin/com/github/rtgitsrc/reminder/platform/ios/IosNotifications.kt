@@ -87,8 +87,8 @@ object IosNotifications {
     ): Boolean = suspendCancellableCoroutine { continuation ->
         ensureCategories()
         val content = UNMutableNotificationContent().apply {
-            title = "Reminder"
-            body = "Open the app to view reminder details"
+            title = reminder.title.ifBlank { "(No title)" }
+            body = reminder.notes.ifBlank { "Reminder" }
             sound = UNNotificationSound.defaultSound()
             categoryIdentifier = if (reminder.repeat != null) {
                 IosNotificationAction.CATEGORY_REPEATING

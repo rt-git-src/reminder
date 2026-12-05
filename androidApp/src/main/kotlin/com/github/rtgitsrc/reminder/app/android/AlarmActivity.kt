@@ -21,8 +21,6 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
 import com.github.rtgitsrc.reminder.domain.settings.SettingsStore
@@ -50,12 +48,6 @@ class AlarmActivity : ComponentActivity() {
     private var revision: String = ""
     private var sessionReceiver: BroadcastReceiver? = null
     private var vibrator: Vibrator? = null
-    private var locked by mutableStateOf(true)
-    private val unlockReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            if (intent.action == Intent.ACTION_SCREEN_OFF) locked = true else updateLockState()
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -69,11 +61,6 @@ class AlarmActivity : ComponentActivity() {
                 android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
         }
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
-        updateLockState()
-        registerReceiver(unlockReceiver, IntentFilter(Intent.ACTION_USER_PRESENT).apply {
-            addAction(Intent.ACTION_SCREEN_OFF)
-        })
 
         reminderId = intent.getStringExtra(EXTRA_REMINDER_ID).orEmpty()
         revision = intent.getStringExtra(EXTRA_REVISION).orEmpty()
@@ -155,14 +142,12 @@ class AlarmActivity : ComponentActivity() {
     }
 
     override fun onStop() {
-        locked = true
         stopVibration()
         super.onStop()
     }
 
     override fun onResume() {
         super.onResume()
-        updateLockState()
         val active = KoinPlatform.getKoin().get<UrgentSessionManager>().active()
         if (active?.token != sessionToken) finish() else startVibration()
     }
@@ -196,27 +181,16 @@ class AlarmActivity : ComponentActivity() {
         stopVibration()
         sessionReceiver?.let { runCatching { unregisterReceiver(it) } }
         sessionReceiver = null
-        runCatching { unregisterReceiver(unlockReceiver) }
         super.onDestroy()
     }
 
-    override fun onWindowFocusChanged(hasFocus: Boolean) {
-        super.onWindowFocusChanged(hasFocus)
-        updateLockState()
-    }
-
-    private fun updateLockState() {
-        locked = getSystemService(KeyguardManager::class.java).isKeyguardLocked
-    }
-
     private fun afterUnlock(action: () -> Unit) {
-        updateLockState()
-        if (!locked) action() else {
-            getSystemService(KeyguardManager::class.java).requestDismissKeyguard(
+        val keyguard = getSystemService(KeyguardManager::class.java)
+        if (!keyguard.isKeyguardLocked) action() else {
+            keyguard.requestDismissKeyguard(
                 this, object : KeyguardManager.KeyguardDismissCallback() {
                     override fun onDismissSucceeded() {
-                        updateLockState()
-                        if (!locked) action()
+                        if (!keyguard.isKeyguardLocked) action()
                     }
                 },
             )

@@ -94,7 +94,6 @@ object AndroidNotifications {
         silent: Boolean = false,
         firingToken: String? = null,
         fullScreenIntent: PendingIntent? = null,
-        launcherShowIntent: PendingIntent? = null,
     ) {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         if (manager.areNotificationsEnabled().not()) return
@@ -185,9 +184,6 @@ object AndroidNotifications {
     }
 
 }
-
-private fun java.time.ZoneId.toKotlinTimeZone(): kotlinx.datetime.TimeZone =
-    kotlinx.datetime.TimeZone.of(id)
 
 private fun Reminder.effectiveMillis(): Long =
     (snoozedUntil ?: scheduledAt).toEpochMilliseconds()

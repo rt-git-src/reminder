@@ -22,19 +22,17 @@ ownership boundaries over a new job framework or project-wide restructuring.
 - Save/delete/backup operations guard against repeated calls and clear transient
   state in `finally`. Expected failures are handled without swallowing cancellation.
 
-### Privacy — finding 1
+### Reminder visibility and action authentication — finding 1
 
-- Android notifications use private visibility and a generic public version.
-  Their primary content is also generic, so enabling system previews does not
-  expose titles or notes. Open the unlocked app for details.
-- Android urgent activities show generic content while locked and reveal the real
-  title/note preview after unlocking. Content is hidden again when the screen stops
-  or turns off. Secure-window handling prevents sensitive activity snapshots.
+- Android notifications show the reminder title and notes with public visibility,
+  subject to system notification settings.
+- Android urgent activities show the title and full notes while locked and after
+  unlocking. Content scrolls independently of the actions.
 - Snooze is available without unlocking. Done, Tomorrow and Repeat pass through
   device authentication; the broadcast receiver also rejects those actions while
   locked.
-- iOS notifications and AlarmKit presentations remain generic, including after
-  unlocking. The unlocked app shows the real details. Notification actions other
+- iOS notifications include the reminder title and notes; AlarmKit presentations
+  use the reminder title. System preview settings apply. Notification actions other
   than Snooze require authentication. AlarmKit uses separate authenticated repeat
   and unauthenticated snooze intents.
 
@@ -99,8 +97,8 @@ backup cancellation, excessive byte/count input, aliases/deep nesting, Unicode
 round-trips and maximum-count exports.
 
 The three `PrivacyAndBackupTest` instrumented tests passed through `adb am
-instrument` on the connected emulator. They verify notification payload redaction,
-UTF-8 file round-trip and byte rejection, urgent redaction/reveal, rejection of a
+instrument` on the connected emulator. They verify visible notification details,
+UTF-8 file round-trip and byte rejection, urgent details while locked and after unlocking, rejection of a
 locked Done broadcast, and action access in landscape with 1.8× text. Gradle's
 connected-test device discovery could not reach its ADB server in this environment;
 the test APK was installed and the same AndroidJUnitRunner invoked directly.
@@ -114,7 +112,7 @@ iOS source changes **have not been compiled or run** here. Completion requires a
 Mac with Xcode 26+ and physical-device checks where appropriate:
 
 1. Compile the shared framework and Swift app on simulator/device.
-2. Verify generic notifications/AlarmKit with previews enabled and disabled;
+2. Verify reminder titles/notes in notifications and titles in AlarmKit with previews enabled and disabled;
    verify authenticated Repeat and unauthenticated Snooze while locked.
 3. Import from local Files, offloaded iCloud and a third-party provider. Confirm
    copying/downloading, UTF-8 reading, oversized-file rejection and copy cleanup.

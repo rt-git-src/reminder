@@ -59,6 +59,17 @@ class PrivacyAndBackupTest {
             for ((level, silent) in listOf(Level.NORMAL to false, Level.IMPORTANT to false,
                 Level.URGENT to false, Level.URGENT to true)) {
                 AndroidNotifications.post(context, reminder, level, silent = silent)
+                await {
+                    manager.activeNotifications.any {
+                        it.tag == AndroidNotifications.tag(reminder.id) &&
+                            it.notification.channelId == when {
+                                silent -> AndroidNotifications.CHANNEL_URGENT_SILENT
+                                level == Level.URGENT -> AndroidNotifications.CHANNEL_URGENT
+                                level == Level.IMPORTANT -> AndroidNotifications.CHANNEL_IMPORTANT
+                                else -> AndroidNotifications.CHANNEL_NORMAL
+                            }
+                    }
+                }
                 val posted = manager.activeNotifications.single { it.tag == AndroidNotifications.tag(reminder.id) }.notification
                 assertEquals(Notification.VISIBILITY_PUBLIC, posted.visibility)
                 assertEquals(reminder.title, posted.extras.getCharSequence(Notification.EXTRA_TITLE).toString())

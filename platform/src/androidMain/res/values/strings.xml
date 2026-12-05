@@ -14,5 +14,4 @@
     <string name="action_repeat">Repeat</string>
     <string name="notification_no_title">(No title)</string>
     <string name="notification_fallback_body">Reminder</string>
-    <string name="notification_unlock">Unlock to view reminder details</string>
 </resources>

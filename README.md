@@ -77,8 +77,8 @@ offers **Retry scheduling** on the list. That retries reconciliation, not the wr
 
 The host suites contain **121 passing tests**: 71 domain, 44 data, and 6 ViewModel/
 lifecycle tests. Android debug/test APK assembly and lint pass. Three instrumented
-tests pass on the Android emulator, covering notification privacy, bounded UTF-8
-file reads, locked urgent content, reveal after unlocking, rejection of locked
+tests pass on the Android emulator, covering visible notification details, bounded UTF-8
+file reads, urgent details while locked and after unlocking, rejection of locked
 Done broadcasts, and action access in landscape at 1.8× font scale.
 
 With an Android emulator connected and notifications enabled:

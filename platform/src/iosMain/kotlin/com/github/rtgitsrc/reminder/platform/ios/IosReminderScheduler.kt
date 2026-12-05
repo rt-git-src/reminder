@@ -126,7 +126,7 @@ class IosReminderScheduler(
                 id = reminder.id,
                 revision = reminder.revision,
                 epochMillis = reminder.effectiveTime.toEpochMilliseconds(),
-                title = "Reminder",
+                title = reminder.title.ifBlank { "(No title)" },
                 isRepeating = reminder.repeat != null,
                 callback = object : IosAlarmCompletion {
                     override fun complete(success: Boolean) {
