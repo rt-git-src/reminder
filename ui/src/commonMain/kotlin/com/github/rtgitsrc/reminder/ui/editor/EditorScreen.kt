@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.github.rtgitsrc.reminder.domain.model.Level
+import com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason
 import com.github.rtgitsrc.reminder.domain.schedule.SchedulingResult
 import com.github.rtgitsrc.reminder.domain.schedule.capabilityDowngradeReason
 import com.github.rtgitsrc.reminder.ui.components.DimText
@@ -340,12 +341,12 @@ fun EditorScreen(
                         val downgrade = capabilityDowngradeReason(state.level, capabilities)
                         if (downgrade != null && state.level != Level.NORMAL) {
                             val message = when (downgrade) {
-                                com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason.EXACT_ALARM_NOT_ALLOWED ->
+                                DowngradeReason.EXACT_ALARM_NOT_ALLOWED ->
                                     stringResource(Res.string.exact_alarm_warning)
 
-                                com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason.ALARM_KIT_UNAVAILABLE,
-                                com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason.ALARM_KIT_NOT_AUTHORIZED,
-                                com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason.TIME_SENSITIVE_DISABLED,
+                                DowngradeReason.ALARM_KIT_UNAVAILABLE,
+                                DowngradeReason.ALARM_KIT_NOT_AUTHORIZED,
+                                DowngradeReason.TIME_SENSITIVE_DISABLED,
                                 -> stringResource(Res.string.urgent_unavailable_warning)
 
                                 else -> stringResource(Res.string.notifications_off)
@@ -354,7 +355,7 @@ fun EditorScreen(
                                 message = message,
                                 action = stringResource(Res.string.open_settings),
                                 onAction = {
-                                    if (downgrade == com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason.EXACT_ALARM_NOT_ALLOWED) {
+                                    if (downgrade == DowngradeReason.EXACT_ALARM_NOT_ALLOWED) {
                                         permissionUi.requestExactAlarm()
                                     } else permissionUi.openAppSettings()
                                 },
@@ -362,16 +363,18 @@ fun EditorScreen(
                         }
                     }
                 }
-                if (state.warning != null && capabilities?.notificationsAllowed != false &&
-                    (capabilities == null || capabilityDowngradeReason(state.level, capabilities) == null)) {
+                if (
+                    state.warning != null
+                    && capabilities?.notificationsAllowed != false
+                    && (capabilities == null || capabilityDowngradeReason(state.level, capabilities) == null)
+                ) {
                     val message = when (val result = state.warning) {
                         is SchedulingResult.Unscheduled -> when (result.reason) {
-                            com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason.NOTIFICATIONS_DISABLED ->
-                                stringResource(Res.string.notifications_off)
-                            com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason.NOTIFICATION_WINDOW_EXHAUSTED ->
-                                stringResource(Res.string.notification_window_warning)
+                            DowngradeReason.NOTIFICATIONS_DISABLED -> stringResource(Res.string.notifications_off)
+                            DowngradeReason.NOTIFICATION_WINDOW_EXHAUSTED -> stringResource(Res.string.notification_window_warning)
                             else -> stringResource(Res.string.scheduling_failed_warning)
                         }
+
                         is SchedulingResult.Fallback -> stringResource(Res.string.urgent_unavailable_warning)
                         else -> null
                     }

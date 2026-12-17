@@ -46,28 +46,43 @@ class PrivacyAndBackupTest {
 
     private fun reminder(): Reminder {
         val now = Clock.System.now()
-        return Reminder(UUID.randomUUID().toString(), "PRIVATE medical title", "PRIVATE financial note",
-            now, TimeZone.UTC, null, Level.URGENT, null, false, null, now, "test-revision")
+        return Reminder(
+            id = UUID.randomUUID().toString(),
+            title = "PRIVATE medical title",
+            notes = "PRIVATE financial note",
+            scheduledAt = now,
+            timeZone = TimeZone.UTC,
+            snoozedUntil = null,
+            level = Level.URGENT,
+            repeat = null,
+            finished = false,
+            finishedAt = null,
+            updatedAt = now,
+            revision = "test-revision",
+        )
     }
 
-    @Test fun notificationsShowReminderDetailsOnLockScreen() {
+    @Test
+    fun notificationsShowReminderDetailsOnLockScreen() {
         val reminder = reminder()
         val manager = context.getSystemService(NotificationManager::class.java)
         assertTrue("Grant notification permission before running device tests", manager.areNotificationsEnabled())
         try {
             AndroidNotifications.ensureChannels(context)
-            for ((level, silent) in listOf(Level.NORMAL to false, Level.IMPORTANT to false,
-                Level.URGENT to false, Level.URGENT to true)) {
+            for ([level, silent] in listOf(
+                Level.NORMAL to false, Level.IMPORTANT to false,
+                Level.URGENT to false, Level.URGENT to true
+            )) {
                 AndroidNotifications.post(context, reminder, level, silent = silent)
                 await {
                     manager.activeNotifications.any {
                         it.tag == AndroidNotifications.tag(reminder.id) &&
-                            it.notification.channelId == when {
-                                silent -> AndroidNotifications.CHANNEL_URGENT_SILENT
-                                level == Level.URGENT -> AndroidNotifications.CHANNEL_URGENT
-                                level == Level.IMPORTANT -> AndroidNotifications.CHANNEL_IMPORTANT
-                                else -> AndroidNotifications.CHANNEL_NORMAL
-                            }
+                                it.notification.channelId == when {
+                            silent -> AndroidNotifications.CHANNEL_URGENT_SILENT
+                            level == Level.URGENT -> AndroidNotifications.CHANNEL_URGENT
+                            level == Level.IMPORTANT -> AndroidNotifications.CHANNEL_IMPORTANT
+                            else -> AndroidNotifications.CHANNEL_NORMAL
+                        }
                     }
                 }
                 val posted = manager.activeNotifications.single { it.tag == AndroidNotifications.tag(reminder.id) }.notification
@@ -81,7 +96,8 @@ class PrivacyAndBackupTest {
         }
     }
 
-    @Test fun notificationDoneMarksReminderFinished() = runBlocking {
+    @Test
+    fun notificationDoneMarksReminderFinished() = runBlocking {
         val keyguard = context.getSystemService(KeyguardManager::class.java)
         shell("input keyevent KEYCODE_WAKEUP")
         shell("wm dismiss-keyguard")
@@ -105,7 +121,8 @@ class PrivacyAndBackupTest {
         }
     }
 
-    @Test fun fileReadEnforcesByteLimitAndUtf8RoundTrips() = runBlocking {
+    @Test
+    fun fileReadEnforcesByteLimitAndUtf8RoundTrips() = runBlocking {
         val file = File(context.cacheDir, "bounded-import-test.yaml")
         val store = AndroidBackupFileStore(context)
         try {
@@ -129,7 +146,8 @@ class PrivacyAndBackupTest {
         }
     }
 
-    @Test fun urgentActivityShowsDetailsWhileLockedAndAfterUnlock() = runBlocking {
+    @Test
+    fun urgentActivityShowsDetailsWhileLockedAndAfterUnlock() = runBlocking {
         val keyguard = context.getSystemService(KeyguardManager::class.java)
         assumeFalse("Use an emulator without a PIN for this automated transition check", keyguard.isDeviceSecure)
         val koin = KoinPlatform.getKoin()
@@ -145,11 +163,13 @@ class PrivacyAndBackupTest {
             shell("input keyevent KEYCODE_SLEEP")
             await { keyguard.isKeyguardLocked }
             sessions.start(reminder.id, reminder.revision, token)
-            context.startActivity(Intent(context, AlarmActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                .putExtra(EXTRA_REMINDER_ID, reminder.id)
-                .putExtra(EXTRA_REVISION, reminder.revision)
-                .putExtra(EXTRA_SESSION_TOKEN, token))
+            context.startActivity(
+                Intent(context, AlarmActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    .putExtra(EXTRA_REMINDER_ID, reminder.id)
+                    .putExtra(EXTRA_REVISION, reminder.revision)
+                    .putExtra(EXTRA_SESSION_TOKEN, token)
+            )
             await {
                 if (!visibleText().contains(reminder.notes)) scrollContent()
                 visibleText().contains(reminder.notes)
@@ -157,10 +177,12 @@ class PrivacyAndBackupTest {
             assertTrue(keyguard.isKeyguardLocked)
             assertTrue(visibleText().contains(reminder.title))
             assertTrue(visibleText().contains(reminder.notes))
-            context.sendBroadcast(Intent(context, ReminderActionReceiver::class.java)
-                .putExtra(EXTRA_REMINDER_ID, reminder.id)
-                .putExtra(EXTRA_REVISION, reminder.revision)
-                .putExtra(EXTRA_ACTION, ReminderActionNames.DONE))
+            context.sendBroadcast(
+                Intent(context, ReminderActionReceiver::class.java)
+                    .putExtra(EXTRA_REMINDER_ID, reminder.id)
+                    .putExtra(EXTRA_REVISION, reminder.revision)
+                    .putExtra(EXTRA_ACTION, ReminderActionNames.DONE)
+            )
             SystemClock.sleep(300)
             assertFalse(repository.get(reminder.id)!!.finished)
             shell("input keyevent KEYCODE_WAKEUP")

@@ -1,5 +1,3 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
-
 package com.github.rtgitsrc.reminder.platform.ios
 
 import com.github.rtgitsrc.reminder.domain.schedule.AlertCapabilities
@@ -45,9 +43,9 @@ class IosPermissionChecker(
         timeSensitiveAllowed = timeSensitiveEnabled,
     )
 
-    private fun notificationsAllowed(): Boolean =
-        notificationStatus == UNAuthorizationStatusAuthorized ||
-            notificationStatus == UNAuthorizationStatusProvisional
+    private fun notificationsAllowed(): Boolean {
+        return notificationStatus == UNAuthorizationStatusAuthorized || notificationStatus == UNAuthorizationStatusProvisional
+    }
 
     private suspend fun awaitSettings(): UNNotificationSettings? = suspendCancellableCoroutine { continuation ->
         UNUserNotificationCenter.currentNotificationCenter()

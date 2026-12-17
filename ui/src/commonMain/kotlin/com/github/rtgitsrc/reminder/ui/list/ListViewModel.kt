@@ -33,6 +33,7 @@ import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 data class ListUiState(
@@ -54,12 +55,12 @@ enum class ListMutationError { STALE, MISSING, SERIES_ENDED, REJECTED, FAILED }
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class ListViewModel(
-    private val repository: ReminderRepository,
+    repository: ReminderRepository,
     private val actions: ReminderActions,
     private val clock: ReminderClock,
     private val timeZones: TimeZoneProvider,
-    private val refreshBus: RefreshBus,
-    private val worker: CoroutineDispatcher = Dispatchers.Default,
+    refreshBus: RefreshBus,
+    worker: CoroutineDispatcher = Dispatchers.Default,
 ) : ViewModel() {
 
     private val refresh = MutableStateFlow(0L)
@@ -74,14 +75,14 @@ class ListViewModel(
                 val base = build(reminders, null)
                 emit(reminders to base)
                 val boundary = nextListBoundary(reminders, base.now, base.timeZone)
-                delay((boundary - clock.now()).inWholeMilliseconds.coerceAtLeast(1L))
+                delay((boundary - clock.now()).inWholeMilliseconds.coerceAtLeast(1L).milliseconds)
             }
         }
     }.flowOn(worker)
 
     val state: StateFlow<ListUiState> = combine(
         grouped, actions.reconciliation, actions.schedulingFailed, mutationError,
-    ) { (reminders, base), reconciliation, failed, error ->
+    ) { [reminders, base], reconciliation, failed, error ->
         build(reminders, reconciliation, base).copy(schedulingFailed = failed, mutationError = error)
     }.flowOn(worker).stateIn(
         scope = viewModelScope,
@@ -124,7 +125,9 @@ class ListViewModel(
         }
     }
 
-    fun dismissError() { mutationError.value = null }
+    fun dismissError() {
+        mutationError.value = null
+    }
 
     fun retryScheduling() {
         if (retryingScheduling) return
@@ -174,21 +177,22 @@ class ListViewModel(
         val revisions = reminders.associate { it.id to it.revision }
         val outcomes = reconciliation?.outcomes.orEmpty().filter { revisions[it.reminderId] == it.revision }
         val warnings = buildMap {
-            for (outcome in outcomes) {
-                val result = outcome.result
-                if (result.isWarning) put(outcome.reminderId, result)
+            for (@Suppress("UnusedVariable") (reminderId, revision, result) in outcomes) {
+                if (result.isWarning) put(reminderId, result)
             }
             if (capabilities != null) {
-                for (reminder in reminders.filterNot { it.finished }) {
+                for (@Suppress("UnusedVariable") (id, title, notes, scheduledAt, timeZone, snoozedUntil, level) in reminders.filterNot { it.finished }) {
                     val reason = com.github.rtgitsrc.reminder.domain.schedule.capabilityDowngradeReason(
-                        reminder.level, capabilities,
+                        level, capabilities,
                     )
-                    if (reason != null && reminder.id !in this) {
-                        put(reminder.id, SchedulingResult.Fallback(
-                            com.github.rtgitsrc.reminder.domain.schedule.capabilityLevel(reminder.level, capabilities),
-                            com.github.rtgitsrc.reminder.domain.schedule.ScheduleMechanism.NONE,
-                            reason,
-                        ))
+                    if (reason != null && id !in this) {
+                        put(
+                            id, SchedulingResult.Fallback(
+                                com.github.rtgitsrc.reminder.domain.schedule.capabilityLevel(level, capabilities),
+                                com.github.rtgitsrc.reminder.domain.schedule.ScheduleMechanism.NONE,
+                                reason,
+                            )
+                        )
                     }
                 }
             }

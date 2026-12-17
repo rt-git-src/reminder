@@ -79,8 +79,7 @@ class SettingsViewModel(
     fun suggestedBackupFileName(): String {
         val now = clock.now().toLocalDateTime(timeZones.currentTimeZone())
         fun pad(value: Int) = value.toString().padStart(2, '0')
-        return "reminder-backup-${now.year}-${pad(now.month.number)}-${pad(now.day)}-" +
-            "${pad(now.hour)}-${pad(now.minute)}-${pad(now.second)}.yaml"
+        return "reminder-backup-${now.year}-${pad(now.month.number)}-${pad(now.day)}-${pad(now.hour)}-${pad(now.minute)}-${pad(now.second)}.yaml"
     }
 
     fun backup(handle: String) {
@@ -111,9 +110,12 @@ class SettingsViewModel(
                 val text = fileStore.read(handle)
                 when (val decoded = withContext(worker) { codec.decode(text) }) {
                     is BackupDecodeResult.Invalid -> {
-                        _state.value = _state.value.copy(event = if (decoded.limitExceeded) {
-                            SettingsEvent.LimitExceeded
-                        } else SettingsEvent.RestoreFailed)
+                        _state.value = _state.value.copy(
+                            event = when {
+                                decoded.limitExceeded -> SettingsEvent.LimitExceeded
+                                else -> SettingsEvent.RestoreFailed
+                            }
+                        )
                     }
 
                     is BackupDecodeResult.Success -> {

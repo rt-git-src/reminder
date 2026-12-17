@@ -85,8 +85,7 @@ class ReminderActionReceiver : BroadcastReceiver() {
         val id = intent.getStringExtra(EXTRA_REMINDER_ID) ?: return
         val revision = intent.getStringExtra(EXTRA_REVISION) ?: return
         val action = intent.getStringExtra(EXTRA_ACTION) ?: return
-        if (action != ReminderActionNames.SNOOZE_HOUR &&
-            context.getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
+        if (action != ReminderActionNames.SNOOZE_HOUR && context.getSystemService(KeyguardManager::class.java).isKeyguardLocked) return
         val koin = KoinPlatform.getKoin()
         val actions = koin.get<ReminderActions>()
         val result = when (action) {

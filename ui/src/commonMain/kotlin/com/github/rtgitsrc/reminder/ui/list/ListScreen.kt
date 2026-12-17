@@ -218,13 +218,19 @@ fun ListScreen(
     state.mutationError?.let { error ->
         AlertDialog(
             onDismissRequest = onDismissError,
-            text = { Text(stringResource(when (error) {
-                ListMutationError.STALE -> Res.string.list_reminder_changed
-                ListMutationError.MISSING -> Res.string.reminder_missing
-                ListMutationError.SERIES_ENDED -> Res.string.series_ended_message
-                ListMutationError.REJECTED -> Res.string.action_rejected
-                ListMutationError.FAILED -> Res.string.save_failed
-            })) },
+            text = {
+                Text(
+                    stringResource(
+                        when (error) {
+                            ListMutationError.STALE -> Res.string.list_reminder_changed
+                            ListMutationError.MISSING -> Res.string.reminder_missing
+                            ListMutationError.SERIES_ENDED -> Res.string.series_ended_message
+                            ListMutationError.REJECTED -> Res.string.action_rejected
+                            ListMutationError.FAILED -> Res.string.save_failed
+                        }
+                    )
+                )
+            },
             confirmButton = { TextButton(onClick = onDismissError) { Text(stringResource(Res.string.done)) } },
         )
     }

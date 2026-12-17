@@ -71,8 +71,7 @@ class IosReminderScheduler(
                     if (IosNotifications.schedule(reminder, level)) {
                         notificationIds += reminder.id
                         windowUsed++
-                        val alarmKitFailure = requested == Level.URGENT &&
-                            capabilities.alarmKitAvailable && capabilities.alarmKitAuthorized
+                        val alarmKitFailure = requested == Level.URGENT && capabilities.alarmKitAvailable && capabilities.alarmKitAuthorized
                         val reason = if (alarmKitFailure) {
                             DowngradeReason.SCHEDULING_FAILED
                         } else {
@@ -99,7 +98,7 @@ class IosReminderScheduler(
         // Delivered notifications for edited/finished/deleted records are invalid.
         val delivered = IosNotifications.deliveredRevisions()
         val byId = reminders.associateBy { it.id }
-        val stale = delivered.mapNotNull { (id, revision) ->
+        val stale = delivered.mapNotNull { [id, revision] ->
             val current = byId[id]
             when {
                 current == null -> id

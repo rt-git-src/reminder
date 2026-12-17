@@ -30,7 +30,7 @@ class ReminderActionsTest {
     @Test
     fun schedulingFailureDoesNotTurnCommittedWritesIntoFailures() = runTest {
         scheduler.failure = IllegalStateException("scheduler unavailable")
-        val (id, revision) = create()
+        val [id, revision] = create()
         assertEquals(revision, repository.get(id)!!.revision)
         assertTrue(actions.schedulingFailed.value)
         val newer = repository.get(id)!!.copy(title = "Restored", updatedAt = now + kotlin.time.Duration.parse("1h"))
@@ -52,15 +52,19 @@ class ReminderActionsTest {
 
     @Test
     fun timeOnlyEditOfClampedFebruaryRetainsDay31Anchor() = runTest {
-        val (id, revision) = create(date = LocalDate.parse("2026-01-31"),
-            repeat = RepeatRule(RepeatUnit.MONTHS, localTime = LocalTime(9, 0)))
+        val [id, revision] = create(
+            date = LocalDate.parse("2026-01-31"),
+            repeat = RepeatRule(RepeatUnit.MONTHS, localTime = LocalTime(9, 0))
+        )
         clock.instant = at("2026-02-01T10:00")
         actions.repeatNow(id, revision)
         val february = repository.get(id)!!
-        val edit = ReminderEdit(february.title, february.notes, LocalDate.parse("2026-02-28"),
+        val edit = ReminderEdit(
+            february.title, february.notes, LocalDate.parse("2026-02-28"),
             LocalTime(10, 0), february.level, february.repeat,
             dateOrTimeChanged = true, repeatTypeChanged = false, repeatSettingsChanged = false,
-            dateChanged = false)
+            dateChanged = false
+        )
         val result = actions.save(id, february.revision, edit)
         val saved = assertIs<MutationResult.Applied>(result).reminder!!
         assertEquals(31, saved.repeat!!.dayOfMonth)
@@ -70,12 +74,23 @@ class ReminderActionsTest {
 
     @Test
     fun savingFinishedRepeatingReminderKeepsSavedPastOccurrence() = runTest {
-        val (id, revision) = create(date = LocalDate.parse("2026-12-01"),
-            repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)))
+        val [id, revision] = create(
+            date = LocalDate.parse("2026-12-01"),
+            repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0))
+        )
         actions.setChecked(id, revision, true)
         val finished = repository.get(id)!!
-        val edit = ReminderEdit(finished.title, finished.notes, LocalDate.parse("2026-12-01"),
-            LocalTime(9, 0), finished.level, finished.repeat, false, false, false)
+        val edit = ReminderEdit(
+            title = finished.title,
+            notes = finished.notes,
+            date = LocalDate.parse("2026-12-01"),
+            time = LocalTime(9, 0),
+            level = finished.level,
+            repeat = finished.repeat,
+            dateOrTimeChanged = false,
+            repeatTypeChanged = false,
+            repeatSettingsChanged = false,
+        )
         assertIs<MutationResult.Applied>(actions.save(id, finished.revision, edit))
         val reopened = repository.get(id)!!
         assertEquals(at("2026-12-01T09:00"), reopened.scheduledAt)
@@ -85,12 +100,21 @@ class ReminderActionsTest {
 
     @Test
     fun titleOnlyEditPreservesSnoozeAndStoredZoneWhileTravelling() = runTest {
-        val (id, revision) = create()
+        val [id, revision] = create()
         actions.snoozeHour(id, revision)
         val snoozed = repository.get(id)!!
         zones.zone = TimeZone.of("America/New_York")
-        val edit = ReminderEdit("Renamed", "New note", LocalDate.parse("2026-12-10"),
-            LocalTime(3, 0), snoozed.level, null, false, false, false)
+        val edit = ReminderEdit(
+            title = "Renamed",
+            notes = "New note",
+            date = LocalDate.parse("2026-12-10"),
+            time = LocalTime(3, 0),
+            level = snoozed.level,
+            repeat = null,
+            dateOrTimeChanged = false,
+            repeatTypeChanged = false,
+            repeatSettingsChanged = false,
+        )
         assertIs<MutationResult.Applied>(actions.save(id, snoozed.revision, edit))
         val saved = repository.get(id)!!
         assertEquals(snoozed.snoozedUntil, saved.snoozedUntil)
@@ -124,7 +148,7 @@ class ReminderActionsTest {
 
     @Test
     fun doneFinishesOneOff() = runTest {
-        val (id, rev) = create()
+        val [id, rev] = create()
         val result = actions.done(id, rev)
         val reminder = assertIs<MutationResult.Applied>(result).reminder!!
         assertTrue(reminder.finished)
@@ -134,7 +158,7 @@ class ReminderActionsTest {
 
     @Test
     fun doneRejectsRepeating() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)),
         )
         assertEquals(
@@ -145,7 +169,7 @@ class ReminderActionsTest {
 
     @Test
     fun snoozeHourSetsSnoozedUntil() = runTest {
-        val (id, rev) = create()
+        val [id, rev] = create()
         val result = actions.snoozeHour(id, rev)
         val reminder = assertIs<MutationResult.Applied>(result).reminder!!
         assertEquals(Instant.fromEpochMilliseconds(now.toEpochMilliseconds() + 3_600_000), reminder.snoozedUntil)
@@ -154,7 +178,7 @@ class ReminderActionsTest {
 
     @Test
     fun snoozeTomorrowUsesScheduledWallTime() = runTest {
-        val (id, rev) = create(date = LocalDate.parse("2026-12-10"), time = LocalTime(9, 0))
+        val [id, rev] = create(date = LocalDate.parse("2026-12-10"), time = LocalTime(9, 0))
         val result = actions.snoozeTomorrow(id, rev)
         val reminder = assertIs<MutationResult.Applied>(result).reminder!!
         assertEquals(at("2026-12-11T09:00"), reminder.snoozedUntil)
@@ -162,7 +186,7 @@ class ReminderActionsTest {
 
     @Test
     fun snoozeTomorrowFallsBackToNowPlusOneDayWhenPast() = runTest {
-        val (id, rev) = create(date = LocalDate.parse("2026-12-01"), time = LocalTime(9, 0))
+        val [id, rev] = create(date = LocalDate.parse("2026-12-01"), time = LocalTime(9, 0))
         val result = actions.snoozeTomorrow(id, rev)
         val reminder = assertIs<MutationResult.Applied>(result).reminder!!
         assertEquals(at("2026-12-04T09:00"), reminder.snoozedUntil)
@@ -170,7 +194,7 @@ class ReminderActionsTest {
 
     @Test
     fun snoozeRejectedForRepeating() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)),
         )
         assertNotNull(rejection(actions.snoozeHour(id, rev)))
@@ -179,7 +203,7 @@ class ReminderActionsTest {
 
     @Test
     fun repeatAdvancesToNextOccurrence() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-12-10"),
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)),
         )
@@ -192,7 +216,7 @@ class ReminderActionsTest {
 
     @Test
     fun repeatSkipsManyMissedCycles() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-12-10"),
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)),
         )
@@ -204,7 +228,7 @@ class ReminderActionsTest {
 
     @Test
     fun repeatPastUntilFinishesSeries() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-12-10"),
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0), until = LocalDate.parse("2026-12-12")),
         )
@@ -217,7 +241,7 @@ class ReminderActionsTest {
 
     @Test
     fun checkFinishesAndUncheckReopensOneOff() = runTest {
-        val (id, rev) = create()
+        val [id, rev] = create()
         actions.setChecked(id, rev, checked = true)
         val checked = repository.get(id)!!
         assertTrue(checked.finished)
@@ -232,7 +256,7 @@ class ReminderActionsTest {
 
     @Test
     fun uncheckRepeatingRetainsFutureOccurrence() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-12-10"),
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)),
         )
@@ -245,7 +269,7 @@ class ReminderActionsTest {
 
     @Test
     fun uncheckRepeatingAdvancesPastOccurrence() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-12-10"),
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)),
         )
@@ -259,7 +283,7 @@ class ReminderActionsTest {
 
     @Test
     fun uncheckExhaustedSeriesStaysFinished() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-12-10"),
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0), until = LocalDate.parse("2026-12-11")),
         )
@@ -278,7 +302,7 @@ class ReminderActionsTest {
 
     @Test
     fun staleRevisionIsRejected() = runTest {
-        val (id, _) = create()
+        val [id, _] = create()
         val result = actions.done(id, "wrong-revision")
         assertIs<MutationResult.Stale>(result)
     }
@@ -291,7 +315,7 @@ class ReminderActionsTest {
 
     @Test
     fun deleteRemovesReminder() = runTest {
-        val (id, rev) = create()
+        val [id, rev] = create()
         val result = actions.delete(id, rev)
         assertIs<MutationResult.Applied>(result)
         assertNull(repository.get(id))
@@ -299,7 +323,7 @@ class ReminderActionsTest {
 
     @Test
     fun duplicateRepeatDoesNotSkipCycles() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-12-10"),
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)),
         )
@@ -376,7 +400,16 @@ class ReminderActionsTest {
 
     @Test
     fun emptyTitleIsRejected() = runTest {
-        val result = actions.create(NewReminder("   ", "", LocalDate.parse("2026-12-10"), LocalTime(9, 0), com.github.rtgitsrc.reminder.domain.model.Level.NORMAL, null))
+        val result = actions.create(
+            NewReminder(
+                "   ",
+                "",
+                LocalDate.parse("2026-12-10"),
+                LocalTime(9, 0),
+                com.github.rtgitsrc.reminder.domain.model.Level.NORMAL,
+                null
+            )
+        )
         assertEquals(
             RejectReason.TITLE_REQUIRED,
             rejection(result),
@@ -385,7 +418,7 @@ class ReminderActionsTest {
 
     @Test
     fun savingFinishedReopensAtSavedTime() = runTest {
-        val (id, rev) = create()
+        val [id, rev] = create()
         actions.setChecked(id, rev, checked = true)
         val edit = ReminderEdit(
             title = "Test",
@@ -407,7 +440,7 @@ class ReminderActionsTest {
 
     @Test
     fun titleAndLevelEditsPreserveAnchorsAndZone() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-01-31"),
             repeat = RepeatRule(RepeatUnit.MONTHS, localTime = LocalTime(9, 0)),
         )
@@ -436,7 +469,7 @@ class ReminderActionsTest {
 
     @Test
     fun day31MonthlyAnchorSurvivesClampedOccurrenceEdit() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-01-31"),
             repeat = RepeatRule(RepeatUnit.MONTHS, localTime = LocalTime(9, 0)),
         )
@@ -465,7 +498,7 @@ class ReminderActionsTest {
 
     @Test
     fun editingDateRebuildsFirstOccurrenceInDeviceZone() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-12-10"),
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)),
         )
@@ -494,7 +527,7 @@ class ReminderActionsTest {
 
     @Test
     fun intervalOnlyEditPreservesZoneAndWallTime() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             date = LocalDate.parse("2026-12-10"),
             repeat = RepeatRule(RepeatUnit.DAYS, interval = 2, localTime = LocalTime(9, 0)),
         )
@@ -520,7 +553,7 @@ class ReminderActionsTest {
 
     @Test
     fun postponeRepeatingIsRejectedEverywhere() = runTest {
-        val (id, rev) = create(
+        val [id, rev] = create(
             repeat = RepeatRule(RepeatUnit.DAYS, localTime = LocalTime(9, 0)),
         )
         assertNotNull(rejection(actions.snoozeHour(id, rev)))
@@ -529,7 +562,7 @@ class ReminderActionsTest {
 
     @Test
     fun restoreMergesByUpdatedAt() = runTest {
-        val (id, _) = create()
+        val [id, _] = create()
         val stored = repository.get(id)!!
         val older = stored.copy(updatedAt = Instant.fromEpochMilliseconds(stored.updatedAt.toEpochMilliseconds() - 1000))
         val merge = actions.restore(listOf(older))
@@ -549,14 +582,14 @@ class ReminderActionsTest {
     @Test
     fun reconcileHappensAfterMutations() = runTest {
         val before = scheduler.reconcileCount
-        val (id, rev) = create()
+        val [id, rev] = create()
         actions.done(id, rev)
         assertTrue(scheduler.reconcileCount >= before + 2)
     }
 
     @Test
     fun deleteFinishedRemovesAllFinished() = runTest {
-        val (id, rev) = create()
+        val [id, rev] = create()
         actions.setChecked(id, rev, checked = true)
         assertEquals(1, actions.deleteFinished())
         assertNull(repository.get(id))

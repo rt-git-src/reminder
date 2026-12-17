@@ -46,25 +46,36 @@ class GroupingTest {
 
     @Test
     fun everyDayBoundaryAndExactNow() {
-        val dates = listOf("2026-12-03T12:00", "2026-12-03T12:01", "2026-12-04T09:00",
-            "2026-12-05T09:00", "2026-12-09T09:00", "2026-12-10T09:00", "2027-01-01T09:00")
+        val dates = listOf(
+            "2026-12-03T12:00", "2026-12-03T12:01", "2026-12-04T09:00",
+            "2026-12-05T09:00", "2026-12-09T09:00", "2026-12-10T09:00", "2027-01-01T09:00"
+        )
         val groups = groupReminders(dates.mapIndexed { i, date -> reminder("$i", at(date)) }, now, zone)
-        assertEquals(listOf(
-            GroupLabel.Pending, GroupLabel.Today, GroupLabel.Tomorrow,
-            GroupLabel.Weekday(kotlinx.datetime.DayOfWeek.SATURDAY),
-            GroupLabel.Weekday(kotlinx.datetime.DayOfWeek.WEDNESDAY),
-            GroupLabel.Date(LocalDate.parse("2026-12-10"), false),
-            GroupLabel.Date(LocalDate.parse("2027-01-01"), true),
-        ), groups.map { it.label })
+        assertEquals(
+            listOf(
+                GroupLabel.Pending, GroupLabel.Today, GroupLabel.Tomorrow,
+                GroupLabel.Weekday(kotlinx.datetime.DayOfWeek.SATURDAY),
+                GroupLabel.Weekday(kotlinx.datetime.DayOfWeek.WEDNESDAY),
+                GroupLabel.Date(LocalDate.parse("2026-12-10"), false),
+                GroupLabel.Date(LocalDate.parse("2027-01-01"), true),
+            ),
+            groups.map { it.label },
+        )
         assertEquals(listOf("0"), groups.first().reminders.map { it.id })
     }
 
     @Test
     fun simultaneousUpcomingBreaksTiesByTitleThenId() {
         val time = at("2026-12-03T18:00")
-        val groups = groupReminders(listOf(
-            reminder("z", time, "B"), reminder("b", time, "A"), reminder("a", time, "A"),
-        ), now, zone)
+        val groups = groupReminders(
+            listOf(
+                reminder("z", time, "B"),
+                reminder("b", time, "A"),
+                reminder("a", time, "A"),
+            ),
+            now,
+            zone,
+        )
         assertEquals(listOf("a", "b", "z"), groups.single().reminders.map { it.id })
     }
 

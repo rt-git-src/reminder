@@ -26,8 +26,8 @@ set `ANDROID_HOME`, on a different machine.
 
 ## Run on iOS
 
-On a Mac with Xcode 26 or newer, open `iosApp/iosApp.xcodeproj`, select the
-**iosApp** scheme, set your signing team, and run. Deployment target is iOS 17.
+On a Mac with Xcode 26 or newer, open `iosApp/iosApp.xcodeproj`, select the **iosApp** scheme, set your signing team, and run. Deployment target is
+iOS 17.
 The Xcode build phase invokes the Gradle wrapper to build `ComposeApp`.
 AlarmKit is conditionally used on iOS 26+.
 

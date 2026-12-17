@@ -18,8 +18,15 @@ class CapabilityLevelTest {
         for (notifications in booleans) for (exact in booleans) for (fullScreen in booleans)
             for (available in booleans) for (authorized in booleans) for (timeSensitive in booleans) {
                 for (level in Level.entries) {
-                    val android = caps(PlatformKind.ANDROID, notifications, exact, fullScreen,
-                        available, authorized, timeSensitive)
+                    val android = caps(
+                        platform = PlatformKind.ANDROID,
+                        notifications = notifications,
+                        exact = exact,
+                        fullScreen = fullScreen,
+                        alarmKitAvailable = available,
+                        alarmKitAuthorized = authorized,
+                        timeSensitive = timeSensitive,
+                    )
                     assertEquals(if (exact) level else Level.NORMAL, capabilityLevel(level, android))
                     val ios = android.copy(platform = PlatformKind.IOS)
                     val expected = when {

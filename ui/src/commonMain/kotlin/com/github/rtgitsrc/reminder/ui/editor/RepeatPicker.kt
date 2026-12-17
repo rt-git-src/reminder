@@ -100,7 +100,7 @@ import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Instant
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun RepeatPickerOverlay(
     state: EditorUiState,
@@ -178,14 +178,34 @@ fun RepeatPickerOverlay(
                 Column(Modifier.padding(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_none_option), state.draftUnit == null) { onUnit(null) }
-                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_hours), state.draftUnit == RepeatUnit.HOURS) { onUnit(RepeatUnit.HOURS) }
-                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_days), state.draftUnit == RepeatUnit.DAYS) { onUnit(RepeatUnit.DAYS) }
+                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_hours), state.draftUnit == RepeatUnit.HOURS) {
+                            onUnit(
+                                RepeatUnit.HOURS
+                            )
+                        }
+                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_days), state.draftUnit == RepeatUnit.DAYS) {
+                            onUnit(
+                                RepeatUnit.DAYS
+                            )
+                        }
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_weeks), state.draftUnit == RepeatUnit.WEEKS) { onUnit(RepeatUnit.WEEKS) }
-                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_months), state.draftUnit == RepeatUnit.MONTHS) { onUnit(RepeatUnit.MONTHS) }
-                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_years), state.draftUnit == RepeatUnit.YEARS) { onUnit(RepeatUnit.YEARS) }
+                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_weeks), state.draftUnit == RepeatUnit.WEEKS) {
+                            onUnit(
+                                RepeatUnit.WEEKS
+                            )
+                        }
+                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_months), state.draftUnit == RepeatUnit.MONTHS) {
+                            onUnit(
+                                RepeatUnit.MONTHS
+                            )
+                        }
+                        FrequencyChip(Modifier.weight(1f), stringResource(Res.string.repeat_years), state.draftUnit == RepeatUnit.YEARS) {
+                            onUnit(
+                                RepeatUnit.YEARS
+                            )
+                        }
                     }
                 }
             }
@@ -319,7 +339,7 @@ fun RepeatPickerOverlay(
                                 ?: stringResource(Res.string.repeat_no_end)
                             DimText(
                                 stringResource(Res.string.repeat_at, formatTime(state.time)) +
-                                    " · " + untilText,
+                                        " · " + untilText,
                                 fontSize = 13,
                             )
                         }

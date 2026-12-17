@@ -2,6 +2,7 @@ package com.github.rtgitsrc.reminder.ui.platform
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
+
 interface AppInfo {
     val version: String
 }

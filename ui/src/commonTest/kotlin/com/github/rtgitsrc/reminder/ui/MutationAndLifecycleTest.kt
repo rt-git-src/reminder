@@ -51,6 +51,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -58,10 +59,26 @@ class MutationAndLifecycleTest {
     private val dispatcher = StandardTestDispatcher()
     private val models = ViewModelStore()
     private val now = Instant.parse("2026-12-05T12:00:00Z")
-    private val clock = object : ReminderClock { override fun now() = now }
-    private val zones = object : TimeZoneProvider { override fun currentTimeZone() = TimeZone.UTC }
-    private val original = Reminder("r", "Original", "", now, TimeZone.UTC, null,
-        Level.NORMAL, null, false, null, now, "old")
+    private val clock = object : ReminderClock {
+        override fun now() = now
+    }
+    private val zones = object : TimeZoneProvider {
+        override fun currentTimeZone() = TimeZone.UTC
+    }
+    private val original = Reminder(
+        id = "r",
+        title = "Original",
+        notes = "",
+        scheduledAt = now,
+        timeZone = TimeZone.UTC,
+        snoozedUntil = null,
+        level = Level.NORMAL,
+        repeat = null,
+        finished = false,
+        finishedAt = null,
+        updatedAt = now,
+        revision = "old",
+    )
     private val repo = TestRepository(original)
     private var nextId = 0
     private var schedulerFails = false
@@ -78,12 +95,21 @@ class MutationAndLifecycleTest {
         override suspend fun setThemeColour(colour: ThemeColour) = Unit
     }
 
-    @BeforeTest fun setup() { Dispatchers.setMain(dispatcher) }
-    @AfterTest fun cleanup() { models.clear(); Dispatchers.resetMain() }
+    @BeforeTest
+    fun setup() {
+        Dispatchers.setMain(dispatcher)
+    }
+
+    @AfterTest
+    fun cleanup() {
+        models.clear(); Dispatchers.resetMain()
+    }
+
     private fun <T : ViewModel> keep(model: T): T = model.also { models.put("model-${nextId++}", it) }
     private fun editor(id: String = "r") = keep(EditorViewModel(id, repo, actions, clock, zones, settings))
 
-    @Test fun staleDeletePreservesDraftUntilExplicitReload() = runTest {
+    @Test
+    fun staleDeletePreservesDraftUntilExplicitReload() = runTest {
         val vm = editor()
         runCurrent()
         vm.setTitle("Unsaved draft")
@@ -102,7 +128,8 @@ class MutationAndLifecycleTest {
         assertEquals("new", vm.state.value.revision)
     }
 
-    @Test fun failedStorageClearsSavingAndDoesNotCloseEditor() = runTest {
+    @Test
+    fun failedStorageClearsSavingAndDoesNotCloseEditor() = runTest {
         val vm = editor()
         runCurrent()
         repo.failWrites = true
@@ -114,7 +141,8 @@ class MutationAndLifecycleTest {
         assertTrue(vm.state.value.saveFailed)
     }
 
-    @Test fun rapidNewSavesCommitOnlyOnceEvenWhenSchedulingFails() = runTest {
+    @Test
+    fun rapidNewSavesCommitOnlyOnceEvenWhenSchedulingFails() = runTest {
         val vm = editor("")
         runCurrent()
         vm.setTitle("New")
@@ -130,7 +158,8 @@ class MutationAndLifecycleTest {
         assertTrue(actions.schedulingFailed.value)
     }
 
-    @Test fun listOwnsOnlyOneSubscriptionAndStopsAfterUnsubscribe() = runTest {
+    @Test
+    fun listOwnsOnlyOneSubscriptionAndStopsAfterUnsubscribe() = runTest {
         val vm = keep(ListViewModel(repo, actions, clock, zones, RefreshBus(), dispatcher))
         runCurrent()
         assertEquals(0, repo.subscribers)
@@ -141,19 +170,28 @@ class MutationAndLifecycleTest {
         runCurrent()
         assertEquals(1, repo.subscribers)
         collector.cancel()
-        advanceTimeBy(5_001)
+        advanceTimeBy(5_001.milliseconds)
         runCurrent()
         assertEquals(0, repo.subscribers)
     }
 
-    private fun backupModel(files: BackupFileStore): SettingsViewModel = keep(SettingsViewModel(
-        repo, actions, object : BackupCodec {
-            override fun encode(reminders: List<Reminder>) = "backup"
-            override fun decode(text: String) = BackupDecodeResult.Success(listOf(original.copy(title = "Imported")))
-        }, files, settings, clock, zones, object : AppInfo { override val version = "test" }, dispatcher,
-    ))
+    private fun backupModel(files: BackupFileStore): SettingsViewModel = keep(
+        SettingsViewModel(
+            repo, actions,
+            object : BackupCodec {
+                override fun encode(reminders: List<Reminder>) = "backup"
+                override fun decode(text: String) = BackupDecodeResult.Success(listOf(original.copy(title = "Imported")))
+            },
+            files, settings, clock, zones,
+            object : AppInfo {
+                override val version = "test"
+            },
+            dispatcher,
+        )
+    )
 
-    @Test fun restoreReportsCommittedMergeDespiteSchedulerFailure() = runTest {
+    @Test
+    fun restoreReportsCommittedMergeDespiteSchedulerFailure() = runTest {
         schedulerFails = true
         val vm = backupModel(object : BackupFileStore {
             override suspend fun read(handle: String) = "backup"
@@ -166,11 +204,14 @@ class MutationAndLifecycleTest {
         assertFalse(vm.state.value.busy)
     }
 
-    @Test fun backupCancellationIsNotPresentedAsFailureAndClearsBusy() = runTest {
+    @Test
+    fun backupCancellationIsNotPresentedAsFailureAndClearsBusy() = runTest {
         var writes = 0
         val vm = backupModel(object : BackupFileStore {
             override suspend fun read(handle: String): String = error("unused")
-            override suspend fun write(handle: String, text: String) { writes++; awaitCancellation() }
+            override suspend fun write(handle: String, text: String) {
+                writes++; awaitCancellation()
+            }
         })
         vm.backup("output")
         vm.backup("output")
@@ -189,14 +230,20 @@ class MutationAndLifecycleTest {
         private var revision = 0
         override fun observeAll(): Flow<List<Reminder>> = flow {
             subscribers++
-            try { emitAll(records) } finally { subscribers-- }
+            try {
+                emitAll(records)
+            } finally {
+                subscribers--
+            }
         }
+
         override suspend fun get(id: String) = records.value.find { it.id == id }
         override suspend fun getAll() = records.value
         override suspend fun insert(reminder: Reminder): Reminder {
             check(!failWrites)
             return reminder.copy(revision = "revision-${revision++}").also { records.value += it }
         }
+
         override suspend fun mutate(id: String, expectedRevision: String, transform: (Reminder) -> ReminderMutation): MutationResult {
             check(!failWrites)
             val current = get(id) ?: return MutationResult.Missing
@@ -207,13 +254,16 @@ class MutationAndLifecycleTest {
                     records.value = records.value.filterNot { it.id == id } + updated
                     MutationResult.Applied(updated)
                 }
+
                 ReminderMutation.Delete -> {
                     records.value = records.value.filterNot { it.id == id }
                     MutationResult.Applied(null)
                 }
+
                 is ReminderMutation.Reject -> MutationResult.Rejected(mutation.reason)
             }
         }
+
         override suspend fun deleteFinished() = 0
         override suspend fun merge(imported: List<Reminder>): MergeResult {
             records.value = imported.map { it.copy(revision = "revision-${revision++}") }

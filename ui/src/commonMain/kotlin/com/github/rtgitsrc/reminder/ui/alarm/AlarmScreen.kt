@@ -96,8 +96,13 @@ private fun AlarmDetails(reminder: Reminder, zone: TimeZone, modifier: Modifier)
             Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(AppIcon.BOLT, tint = colors.urgent, size = 16.dp)
                 Spacer(Modifier.width(6.dp))
-                Text(stringResource(Res.string.alarm_urgent), color = colors.urgent,
-                    fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                Text(
+                    text = stringResource(Res.string.alarm_urgent),
+                    color = colors.urgent,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 1.sp,
+                )
             }
         }
         Spacer(Modifier.height(20.dp))
@@ -132,12 +137,16 @@ private fun AlarmAction(text: String, icon: AppIcon, primary: Boolean, onClick: 
     val colors = LocalReminderColors.current
     val tint = if (primary) colors.onAccent else colors.text
     val content: @Composable () -> Unit = {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
-            verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 18.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Icon(icon, tint = tint, size = 20.dp)
-            Text(text, modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+            Text(
+                text, modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
                 color = tint, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
-                textAlign = TextAlign.Center)
+                textAlign = TextAlign.Center
+            )
             Spacer(Modifier.width(20.dp))
         }
     }

@@ -1,5 +1,3 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
-
 package com.github.rtgitsrc.reminder.platform.ios
 
 import com.github.rtgitsrc.reminder.domain.model.Level
@@ -74,8 +72,8 @@ object IosNotifications {
     suspend fun requestAuthorization(): Boolean = suspendCancellableCoroutine { continuation ->
         UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
             options = platform.UserNotifications.UNAuthorizationOptionAlert or
-                platform.UserNotifications.UNAuthorizationOptionSound or
-                platform.UserNotifications.UNAuthorizationOptionBadge,
+                    platform.UserNotifications.UNAuthorizationOptionSound or
+                    platform.UserNotifications.UNAuthorizationOptionBadge,
         ) { granted, _ ->
             if (continuation.isActive) continuation.resume(granted)
         }

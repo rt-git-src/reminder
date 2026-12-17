@@ -4,7 +4,9 @@ package com.github.rtgitsrc.reminder.platform.ios
 
 import com.github.rtgitsrc.reminder.domain.backup.BackupFileStore
 import com.github.rtgitsrc.reminder.domain.backup.BackupLimits
+import kotlinx.cinterop.BetaInteropApi
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -18,6 +20,7 @@ import platform.Foundation.NSURL
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.create
 import platform.Foundation.fileHandleForReadingAtPath
+import platform.Foundation.timeIntervalSinceNow
 import platform.Foundation.writeToFile
 import platform.UIKit.UIApplication
 import platform.UIKit.UIDocumentPickerDelegateProtocol
@@ -40,9 +43,15 @@ class IosBackupFileStore : BackupFileStore {
             withContext(Dispatchers.IO) {
                 cleanupStaleExports(path)
                 BackupLimits.checkBytes(text.encodeToByteArray().size)
-                check(NSString.create(string = text).writeToFile(
-                    path, atomically = true, encoding = NSUTF8StringEncoding, error = null,
-                )) { "Could not write backup file" }
+                check(
+                    @OptIn(BetaInteropApi::class)
+                    NSString.create(string = text).writeToFile(
+                        path = path,
+                        atomically = true,
+                        encoding = NSUTF8StringEncoding,
+                        error = null,
+                    )
+                ) { "Could not write backup file" }
             }
             withContext(Dispatchers.Main) { export(NSURL.fileURLWithPath(path)) }
         } finally {
@@ -63,8 +72,9 @@ class IosBackupFileStore : BackupFileStore {
                 val data = file.readDataUpToLength((BackupLimits.MAX_BYTES + 1).toULong(), error = null)
                     ?: error("Could not read backup")
                 BackupLimits.checkBytes(data.length.toInt())
-                NSString.create(data = data, encoding = NSUTF8StringEncoding) as? String
-                    ?: error("Backup is not UTF-8")
+                @Suppress("CAST_NEVER_SUCCEEDS")
+                @OptIn(BetaInteropApi::class)
+                NSString.create(data = data, encoding = NSUTF8StringEncoding) as? String ?: error("Backup is not UTF-8")
             } finally {
                 file.closeAndReturnError(null)
             }
@@ -99,6 +109,7 @@ class IosBackupFileStore : BackupFileStore {
                 exportDelegates.remove(this)
                 if (continuation.isActive) continuation.resume(Unit)
             }
+
             override fun documentPickerWasCancelled(controller: UIDocumentPickerViewController) {
                 exportDelegates.remove(this)
                 if (continuation.isActive) continuation.resume(Unit)

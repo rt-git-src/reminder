@@ -1,5 +1,3 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
-
 package com.github.rtgitsrc.reminder.ui.platform
 
 import androidx.compose.runtime.Composable

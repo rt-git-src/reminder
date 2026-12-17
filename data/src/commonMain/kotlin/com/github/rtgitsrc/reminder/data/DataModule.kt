@@ -20,11 +20,13 @@ val dataModule: Module = module {
     single<SettingsStore> { RoomSettingsStore(get()) }
     single<KamlBackupCodec> {
         KamlBackupCodec(
-            defaultLevel = { get<SettingsStore>().let { settings ->
-                // Non-suspending read is acceptable: restore falls back to the stored default
-                // once settings have been observed; until then NORMAL.
-                (settings as RoomSettingsStore).currentOrDefault()
-            } },
+            defaultLevel = {
+                get<SettingsStore>().let { settings ->
+                    // Non-suspending read is acceptable: restore falls back to the stored default
+                    // once settings have been observed; until then NORMAL.
+                    (settings as RoomSettingsStore).currentOrDefault()
+                }
+            },
             currentZone = { get<TimeZoneProvider>().currentTimeZone() },
             now = { get<ReminderClock>().now() },
             ids = get<IdGenerator>(),

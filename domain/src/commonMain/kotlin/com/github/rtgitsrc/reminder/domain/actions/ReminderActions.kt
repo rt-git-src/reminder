@@ -131,8 +131,8 @@ class ReminderActions(
         if (title.isEmpty()) return ReminderMutation.Reject(RejectReason.TITLE_REQUIRED)
 
         val rebuild = edit.rebuildsFirstOccurrence ||
-            (current.repeat == null && edit.repeat != null) ||
-            (current.repeat != null && edit.repeat == null)
+                (current.repeat == null && edit.repeat != null) ||
+                (current.repeat != null && edit.repeat == null)
         val schedulingChanged = rebuild || edit.repeatSettingsChanged
 
         val oldRule = current.repeat
@@ -310,19 +310,16 @@ class ReminderActions(
     private fun reopen(current: Reminder): ReminderMutation {
         if (!current.finished) return ReminderMutation.Reject(RejectReason.NOTHING_TO_DO)
         val now = clock.now().normalizedToMillis()
-        val rule = current.repeat
-        if (rule == null) {
-            return ReminderMutation.Replace(
-                current.copy(
-                    finished = false,
-                    finishedAt = null,
-                    updatedAt = now,
-                ),
-            )
-        }
+        val rule = current.repeat ?: return ReminderMutation.Replace(
+            current.copy(
+                finished = false,
+                finishedAt = null,
+                updatedAt = now,
+            ),
+        )
         val storedDate = current.scheduledAt.toLocalDateTime(current.timeZone).date
         val stillValid = current.scheduledAt > now &&
-            (rule.until == null || storedDate <= rule.until)
+                (rule.until == null || storedDate <= rule.until)
         val next = if (stillValid) {
             current.scheduledAt
         } else {

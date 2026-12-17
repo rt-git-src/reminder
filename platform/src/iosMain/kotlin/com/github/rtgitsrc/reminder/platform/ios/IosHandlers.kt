@@ -1,5 +1,3 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
-
 package com.github.rtgitsrc.reminder.platform.ios
 
 import com.github.rtgitsrc.reminder.domain.actions.ReminderActions

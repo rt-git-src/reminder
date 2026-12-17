@@ -68,6 +68,7 @@ class AlarmViewModel(
                         _state.value = _state.value.copy(accepted = true)
                         onAccepted()
                     }
+
                     else -> _state.value = _state.value.copy(error = true)
                 }
             } catch (cancelled: CancellationException) {

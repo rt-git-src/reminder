@@ -1,5 +1,3 @@
-@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
-
 package com.github.rtgitsrc.reminder.app
 
 import androidx.compose.runtime.CompositionLocalProvider
@@ -44,9 +42,9 @@ private class IosPermissionUi(
     override fun requestNotifications() {
         UNUserNotificationCenter.currentNotificationCenter()
             .requestAuthorizationWithOptions(
-                options = platform.UserNotifications.UNAuthorizationOptionAlert or
-                    platform.UserNotifications.UNAuthorizationOptionSound or
-                    platform.UserNotifications.UNAuthorizationOptionBadge,
+                options = platform.UserNotifications.UNAuthorizationOptionAlert
+                        or platform.UserNotifications.UNAuthorizationOptionSound
+                        or platform.UserNotifications.UNAuthorizationOptionBadge,
             ) { _, _ -> }
     }
 
@@ -65,8 +63,6 @@ private class IosPermissionUi(
 
     override fun openAppSettings() {
         val url = NSURL(string = UIApplicationOpenSettingsURLString)
-        if (url != null) {
-            UIApplication.sharedApplication.openURL(url, emptyMap<Any?, Any?>(), null)
-        }
+        UIApplication.sharedApplication.openURL(url, emptyMap<Any?, Any?>(), null)
     }
 }

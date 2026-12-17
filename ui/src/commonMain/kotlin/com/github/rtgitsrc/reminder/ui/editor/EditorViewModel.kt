@@ -77,21 +77,19 @@ data class EditorUiState(
             val current = repeat ?: return initialRepeat != null
             val initial = initialRepeat ?: return true
             return current.interval != initial.interval ||
-                current.weekdays != initial.weekdays ||
-                current.until != initial.until
+                    current.weekdays != initial.weekdays ||
+                    current.until != initial.until
         }
 }
 
 class EditorViewModel(
     private val reminderId: String,
     private val repository: ReminderRepository,
-    actions: ReminderActions,
+    private val actions: ReminderActions,
     private val clock: ReminderClock,
     private val timeZones: TimeZoneProvider,
     settings: SettingsStore,
 ) : ViewModel() {
-
-    private val actions = actions
 
     private val _state = MutableStateFlow(EditorUiState())
     val state: StateFlow<EditorUiState> = _state.asStateFlow()
@@ -339,6 +337,7 @@ class EditorViewModel(
                         reminder = result.reminder
                         onSaved()
                     }
+
                     else -> showFailure(result)
                 }
             } catch (cancelled: CancellationException) {
@@ -362,6 +361,7 @@ class EditorViewModel(
                         _state.value = _state.value.copy(deleted = true)
                         onDeleted()
                     }
+
                     else -> showFailure(result)
                 }
             } catch (cancelled: CancellationException) {
@@ -384,6 +384,7 @@ class EditorViewModel(
                 RejectReason.SERIES_ENDED -> _state.value.copy(seriesEndedMessage = true)
                 else -> _state.value.copy(saveFailed = true)
             }
+
             is MutationResult.Applied -> _state.value
         }
     }

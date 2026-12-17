@@ -58,8 +58,9 @@ class AlarmActivity : ComponentActivity() {
             setTurnScreenOn(true)
         } else {
             @Suppress("DEPRECATION")
-            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or
-                android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON)
+            window.addFlags(
+                android.view.WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED or android.view.WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON
+            )
         }
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
@@ -189,7 +190,8 @@ class AlarmActivity : ComponentActivity() {
         val keyguard = getSystemService(KeyguardManager::class.java)
         if (!keyguard.isKeyguardLocked) action() else {
             keyguard.requestDismissKeyguard(
-                this, object : KeyguardManager.KeyguardDismissCallback() {
+                this,
+                object : KeyguardManager.KeyguardDismissCallback() {
                     override fun onDismissSucceeded() {
                         if (!keyguard.isKeyguardLocked) action()
                     }

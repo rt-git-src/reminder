@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
     <!-- Room contains reminders and user settings; runtime preferences are rebuilt. -->
-    <include domain="database" path="." />
+    <include
+        domain="database"
+        path="." />
 </full-backup-content>

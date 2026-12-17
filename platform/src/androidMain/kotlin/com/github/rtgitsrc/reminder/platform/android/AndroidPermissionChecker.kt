@@ -13,9 +13,9 @@ class AndroidPermissionChecker(
 ) : PermissionChecker {
 
     override fun canPostNotifications(): Boolean =
-        (context.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() ?: false) &&
-            (Build.VERSION.SDK_INT < 33 ||
-                context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
+        (context.getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() ?: false)
+                && (Build.VERSION.SDK_INT < 33
+                || context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED)
 
     override fun canScheduleExact(): Boolean {
         if (Build.VERSION.SDK_INT < 31) return true
