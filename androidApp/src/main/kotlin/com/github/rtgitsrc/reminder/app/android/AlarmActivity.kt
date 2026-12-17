@@ -40,6 +40,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 import org.koin.mp.KoinPlatform
+import kotlin.time.Duration.Companion.milliseconds
 
 class AlarmActivity : ComponentActivity() {
 
@@ -88,7 +89,7 @@ class AlarmActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 // Local guard while the screen is alive; AlarmManager owns the
                 // exact five-minute stop when the screen is closed.
-                delay((active.stopAtElapsedMillis - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L))
+                delay((active.stopAtElapsedMillis - android.os.SystemClock.elapsedRealtime()).coerceAtLeast(0L).milliseconds)
                 koin.get<UrgentAlarmController>().onTimeout(sessionToken)
                 finish()
             }
@@ -134,7 +135,7 @@ class AlarmActivity : ComponentActivity() {
             getSystemService(VibratorManager::class.java)?.defaultVibrator
         } else {
             @Suppress("DEPRECATION")
-            getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+            getSystemService(VIBRATOR_SERVICE) as? Vibrator
         }
         vibrator?.vibrate(
             VibrationEffect.createWaveform(longArrayOf(0, 500, 400, 500), 0),
@@ -170,7 +171,7 @@ class AlarmActivity : ComponentActivity() {
         sessionReceiver = receiver
         val filter = IntentFilter(ACTION_SESSION_ENDED)
         if (Build.VERSION.SDK_INT >= 33) {
-            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
         } else {
             @Suppress("UnspecifiedRegisterReceiverFlag")
             registerReceiver(receiver, filter)

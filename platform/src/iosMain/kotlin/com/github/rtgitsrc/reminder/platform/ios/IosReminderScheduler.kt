@@ -88,7 +88,7 @@ class IosReminderScheduler(
                     }
                 }
             }
-            outcomes += ReminderScheduleOutcome(reminder.id, reminder.revision, outcome!!)
+            outcomes += ReminderScheduleOutcome(reminder.id, reminder.revision, outcome)
         }
 
         // Drop notification requests that are no longer scheduled.

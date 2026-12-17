@@ -64,7 +64,7 @@ class ReminderActionsTest {
         val result = actions.save(id, february.revision, edit)
         val saved = assertIs<MutationResult.Applied>(result).reminder!!
         assertEquals(31, saved.repeat!!.dayOfMonth)
-        assertEquals(LocalTime(10, 0), saved.repeat!!.localTime)
+        assertEquals(LocalTime(10, 0), saved.repeat.localTime)
         assertEquals(at("2026-02-28T10:00"), saved.scheduledAt)
     }
 

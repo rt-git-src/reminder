@@ -104,7 +104,7 @@ private fun nextWeekly(rule: RepeatRule, zone: TimeZone, current: Instant, after
 private fun nextMonthly(rule: RepeatRule, zone: TimeZone, current: Instant, after: Instant): Instant? {
     val step = rule.interval.coerceAtLeast(1)
     val currentDate = current.toLocalDateTime(zone).date
-    val anchor = rule.dayOfMonth ?: currentDate.dayOfMonth
+    val anchor = rule.dayOfMonth ?: currentDate.day
     var monthIndex = 0
     var guard = 0
     while (guard++ < MAX_ITERATIONS) {
@@ -122,7 +122,7 @@ private fun nextMonthly(rule: RepeatRule, zone: TimeZone, current: Instant, afte
 private fun nextYearly(rule: RepeatRule, zone: TimeZone, current: Instant, after: Instant): Instant? {
     val step = rule.interval.coerceAtLeast(1)
     val currentDate = current.toLocalDateTime(zone).date
-    val anchor = rule.monthDay ?: MonthDay(currentDate.month, currentDate.dayOfMonth)
+    val anchor = rule.monthDay ?: MonthDay(currentDate.month, currentDate.day)
     var yearIndex = 0
     var guard = 0
     while (guard++ < MAX_ITERATIONS) {
@@ -139,7 +139,7 @@ private fun nextYearly(rule: RepeatRule, zone: TimeZone, current: Instant, after
 internal fun clampedDate(year: Int, month: kotlinx.datetime.Month, day: Int): LocalDate {
     val firstOfMonth = LocalDate(year, month, 1)
     val lastOfMonth = firstOfMonth.plus(DatePeriod(months = 1)).minus(DatePeriod(days = 1))
-    return LocalDate(year, month, minOf(day, lastOfMonth.dayOfMonth))
+    return LocalDate(year, month, minOf(day, lastOfMonth.day))
 }
 
 fun weekStart(date: LocalDate): LocalDate = date.minus(DatePeriod(days = date.dayOfWeek.isoDayNumber - 1))

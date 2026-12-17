@@ -20,7 +20,7 @@ import com.github.rtgitsrc.reminder.domain.model.RepeatUnit
 import com.github.rtgitsrc.reminder.domain.model.normalized
 import com.github.rtgitsrc.reminder.domain.model.normalizedToMillis
 import it.krzeminski.snakeyaml.engine.kmp.api.LoadSettings
-import it.krzeminski.snakeyaml.engine.kmp.api.lowlevel.ParseString
+import it.krzeminski.snakeyaml.engine.kmp.api.lowlevel.Parse
 import it.krzeminski.snakeyaml.engine.kmp.events.AliasEvent
 import it.krzeminski.snakeyaml.engine.kmp.events.CollectionEndEvent
 import it.krzeminski.snakeyaml.engine.kmp.events.CollectionStartEvent
@@ -80,9 +80,11 @@ private class FieldParser(val node: YamlNode) {
     }?.toSet()
 }
 
-private fun YamlMap.field(name: String): YamlNode? =
-    entries.entries.firstOrNull { (key, _) -> key.content.equals(name, ignoreCase = true) }?.value
-        ?.takeIf { it !is YamlNull }
+private fun YamlMap.field(name: String): YamlNode? {
+    return entries.entries.firstOrNull { [key, _] ->
+        key.content.equals(name, ignoreCase = true)
+    }?.value?.takeIf { it !is YamlNull }
+}
 
 /**
  * Lenient YAML backup codec (SPEC §10). Individual bad fields fall back to
@@ -94,30 +96,33 @@ class KamlBackupCodec(
     private val now: () -> Instant,
     private val ids: IdGenerator,
 ) : BackupCodec {
-    private val yaml = Yaml(configuration = YamlConfiguration(
-        anchorsAndAliases = AnchorsAndAliases.Forbidden,
-        codePointLimit = BackupLimits.MAX_BYTES,
-    ))
+    private val yaml = Yaml(
+        configuration = YamlConfiguration(
+            anchorsAndAliases = AnchorsAndAliases.Forbidden,
+            codePointLimit = BackupLimits.MAX_BYTES,
+        )
+    )
 
     override fun encode(reminders: List<Reminder>): String {
         BackupLimits.checkCount(reminders.size)
         // Reject huge individual fields before creating escaped copies.
-        for (reminder in reminders) {
-            BackupLimits.checkBytes(reminder.title.length)
-            BackupLimits.checkBytes(reminder.notes.length)
+        @Suppress("UnusedVariable")
+        for ((id, title, notes) in reminders) {
+            BackupLimits.checkBytes(title.length)
+            BackupLimits.checkBytes(notes.length)
         }
         if (reminders.isEmpty()) return "reminders: []\n"
         val builder = StringBuilder()
         builder.append("reminders:\n")
-        for (reminder in reminders) {
-            builder.append("  - id: \"").append(reminder.id).append("\"\n")
-            builder.append("    title: \"").append(escape(reminder.title)).append("\"\n")
-            builder.append("    notes: \"").append(escape(reminder.notes)).append("\"\n")
-            builder.append("    scheduledAt: \"").append(offsetFormat(reminder.scheduledAt, reminder.timeZone)).append("\"\n")
-            builder.append("    timeZone: \"").append(reminder.timeZone.id).append("\"\n")
-            builder.append("    snoozedUntil: ").append(reminder.snoozedUntil?.let { "\"${offsetFormat(it, reminder.timeZone)}\"" } ?: "null").append("\n")
-            builder.append("    level: ").append(reminder.level.toStorage()).append("\n")
-            val repeat = reminder.repeat
+        for ((id, title, notes, scheduledAt, timeZone, snoozedUntil, level, repeat, finished, finishedAt, updatedAt) in reminders) {
+            builder.append("  - id: \"").append(id).append("\"\n")
+            builder.append("    title: \"").append(escape(title)).append("\"\n")
+            builder.append("    notes: \"").append(escape(notes)).append("\"\n")
+            builder.append("    scheduledAt: \"").append(offsetFormat(scheduledAt, timeZone)).append("\"\n")
+            builder.append("    timeZone: \"").append(timeZone.id).append("\"\n")
+            builder.append("    snoozedUntil: ").append(snoozedUntil?.let { "\"${offsetFormat(it, timeZone)}\"" } ?: "null")
+                .append("\n")
+            builder.append("    level: ").append(level.toStorage()).append("\n")
             if (repeat == null) {
                 builder.append("    repeat: null\n")
             } else {
@@ -142,9 +147,10 @@ class KamlBackupCodec(
                 builder.append("      day: ").append(repeat.monthDay?.day ?: "null").append("\n")
                 builder.append("      until: ").append(repeat.until?.let { "\"$it\"" } ?: "null").append("\n")
             }
-            builder.append("    finished: ").append(reminder.finished).append("\n")
-            builder.append("    finishedAt: ").append(reminder.finishedAt?.let { "\"${offsetFormat(it, reminder.timeZone)}\"" } ?: "null").append("\n")
-            builder.append("    updatedAt: \"").append(offsetFormat(reminder.updatedAt, reminder.timeZone)).append("\"\n")
+            builder.append("    finished: ").append(finished).append("\n")
+            builder.append("    finishedAt: ").append(finishedAt?.let { "\"${offsetFormat(it, timeZone)}\"" } ?: "null")
+                .append("\n")
+            builder.append("    updatedAt: \"").append(offsetFormat(updatedAt, timeZone)).append("\"\n")
             BackupLimits.checkBytes(builder.length)
         }
         return builder.toString().also { BackupLimits.checkBytes(it.encodeToByteArray().size) }
@@ -159,7 +165,7 @@ class KamlBackupCodec(
             // bound structure before Kaml recursively builds the in-memory tree.
             var depth = 0
             var events = 0
-            for (event in ParseString(LoadSettings(codePointLimit = BackupLimits.MAX_BYTES)).parseString(text)) {
+            for (event in Parse(LoadSettings(codePointLimit = BackupLimits.MAX_BYTES)).parse(text)) {
                 require(++events <= 500_000) { "YAML structure too large" }
                 when (event) {
                     is AliasEvent -> error("YAML aliases are forbidden")
@@ -214,10 +220,9 @@ class KamlBackupCodec(
             ?: if (finished) updatedAt.takeIf { it != Instant.DISTANT_PAST } ?: nowInstant else null
         val snoozedUntil = map.field("snoozedUntil")?.let { FieldParser(it).instant() }
 
-        val repeatMap = map.field("repeat")
-        val repeat: RepeatRule? = when {
-            repeatMap == null || repeatMap is YamlNull -> null
-            repeatMap is YamlMap -> decodeRepeat(repeatMap, scheduledAt, zone)
+        val repeat: RepeatRule? = when (val repeatMap = map.field("repeat")) {
+            null, is YamlNull -> null
+            is YamlMap -> decodeRepeat(repeatMap, scheduledAt, zone)
             else -> null
         }
 
@@ -274,10 +279,9 @@ class KamlBackupCodec(
         }
 
         val dayOfMonth = if (unit == RepeatUnit.MONTHS) {
-            val parsed = map.field("dayOfMonth")?.let { FieldParser(it).int() }
-            when {
-                parsed == null -> scheduledLocal.date.day
-                parsed in 1..31 -> parsed
+            when (val parsed = map.field("dayOfMonth")?.let { FieldParser(it).int() }) {
+                null -> scheduledLocal.date.day
+                in 1..31 -> parsed
                 else -> scheduledLocal.date.day
             }
         } else {

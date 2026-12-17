@@ -74,8 +74,8 @@ fun firstOccurrence(
 
 private fun RepeatRule.normalizedFor(date: LocalDate): RepeatRule = when (unit) {
     RepeatUnit.WEEKS -> copy(weekdays = weekdays.ifEmpty { setOf(date.dayOfWeek) })
-    RepeatUnit.MONTHS -> copy(dayOfMonth = date.dayOfMonth)
-    RepeatUnit.YEARS -> copy(monthDay = MonthDay(date.month, date.dayOfMonth))
+    RepeatUnit.MONTHS -> copy(dayOfMonth = date.day)
+    RepeatUnit.YEARS -> copy(monthDay = MonthDay(date.month, date.day))
     else -> this
 }
 
@@ -92,8 +92,8 @@ fun repeatRuleForCreation(
     } else {
         emptySet()
     },
-    dayOfMonth = if (repeat.unit == RepeatUnit.MONTHS) date.dayOfMonth else null,
-    monthDay = if (repeat.unit == RepeatUnit.YEARS) MonthDay(date.month, date.dayOfMonth) else null,
+    dayOfMonth = if (repeat.unit == RepeatUnit.MONTHS) date.day else null,
+    monthDay = if (repeat.unit == RepeatUnit.YEARS) MonthDay(date.month, date.day) else null,
 )
 
 /** True when `until` is on or after the (weekly-adjusted) first occurrence date. */
@@ -103,8 +103,7 @@ fun untilCoversFirstOccurrence(repeat: RepeatRule?, firstDate: LocalDate): Boole
 fun LocalDate.weekdaySet(): Set<DayOfWeek> = setOf(dayOfWeek)
 
 internal fun RepeatRule.appliesOn(date: LocalDate, zone: TimeZone): Boolean {
-    if (until != null && date > until) return false
-    return true
+    return !(until != null && date > until)
 }
 
 internal fun Instant.localDateIn(zone: TimeZone): LocalDate = toLocalDateTime(zone).date

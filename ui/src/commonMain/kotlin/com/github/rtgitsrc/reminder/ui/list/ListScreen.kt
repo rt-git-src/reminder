@@ -164,16 +164,16 @@ fun ListScreen(
                             )
                         }
                     }
-                    for (group in state.groups) {
-                        item(key = "header-${group.label}") {
+                    for ((label, reminders) in state.groups) {
+                        item(key = "header-$label") {
                             GroupHeader(
-                                label = group.label,
-                                count = group.reminders.size,
+                                label = label,
+                                count = reminders.size,
                                 pendingCount = state.pendingCount,
                                 onDeleteFinished = { confirmDeleteFinished = true },
                             )
                         }
-                        items(group.reminders, key = { it.id }) { reminder ->
+                        items(reminders, key = { it.id }) { reminder ->
                             ReminderRowItem(
                                 reminder = reminder,
                                 now = state.now,
@@ -206,7 +206,7 @@ fun ListScreen(
                     androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
                         drawRoundRect(
                             color = colors.accent,
-                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(24.dp.toPx(), 24.dp.toPx()),
+                            cornerRadius = CornerRadius(24.dp.toPx(), 24.dp.toPx()),
                         )
                     }
                     Icon(AppIcon.PLUS, tint = colors.onAccent, size = 26.dp)

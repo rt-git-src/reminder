@@ -206,10 +206,10 @@ class EditorViewModel(
         val current = _state.value
         val stored = reminder
         val preservesSchedule = stored != null && !current.dateTimeChanged && !current.repeatTypeChanged
-        val scheduleZone = if (preservesSchedule) stored!!.timeZone else timeZones.currentTimeZone()
+        val scheduleZone = if (preservesSchedule) stored.timeZone else timeZones.currentTimeZone()
         val storedLocal = stored?.scheduledAt?.toLocalDateTime(scheduleZone)
         val date = if (preservesSchedule) storedLocal!!.date else current.date
-        val time = if (preservesSchedule) stored?.repeat?.localTime ?: storedLocal!!.time else current.time
+        val time = if (preservesSchedule) stored.repeat?.localTime ?: storedLocal!!.time else current.time
         val first = firstOccurrence(date, time, current.repeat, scheduleZone)
         val untilError = !untilCoversFirstOccurrence(current.repeat, first.date)
         val past = first.instant <= clock.now()

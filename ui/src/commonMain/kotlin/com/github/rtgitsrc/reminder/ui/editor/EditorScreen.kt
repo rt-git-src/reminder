@@ -364,8 +364,7 @@ fun EditorScreen(
                 }
                 if (state.warning != null && capabilities?.notificationsAllowed != false &&
                     (capabilities == null || capabilityDowngradeReason(state.level, capabilities) == null)) {
-                    val result = state.warning
-                    val message = when (result) {
+                    val message = when (val result = state.warning) {
                         is SchedulingResult.Unscheduled -> when (result.reason) {
                             com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason.NOTIFICATIONS_DISABLED ->
                                 stringResource(Res.string.notifications_off)
