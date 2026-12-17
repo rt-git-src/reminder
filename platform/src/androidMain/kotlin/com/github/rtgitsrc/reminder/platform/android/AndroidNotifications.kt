@@ -8,7 +8,8 @@ import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.RingtoneManager
-import android.net.Uri
+import android.os.Build
+import androidx.core.net.toUri
 import com.github.rtgitsrc.reminder.domain.model.Level
 import com.github.rtgitsrc.reminder.domain.model.Reminder
 import com.github.rtgitsrc.reminder.platform.R
@@ -123,7 +124,9 @@ object AndroidNotifications {
         if (level == Level.URGENT && !silent && firingToken != null) {
             builder.setOngoing(false)
             builder.setTimeoutAfter(5 * 60 * 1000L)
-            builder.setFlag(Notification.FLAG_INSISTENT, true)
+            if (Build.VERSION.SDK_INT >= 30) {
+                builder.setFlag(Notification.FLAG_INSISTENT, true)
+            }
             builder.setDeleteIntent(dismissIntent(context, firingToken))
             if (fullScreenIntent != null) {
                 builder.setFullScreenIntent(fullScreenIntent, true)
@@ -143,7 +146,7 @@ object AndroidNotifications {
     private fun editorIntent(context: Context, reminder: Reminder): PendingIntent {
         val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
             ?: Intent()
-        launch.data = Uri.parse("reminder://editor/${reminder.id}")
+        launch.data = "reminder://editor/${reminder.id}".toUri()
         launch.putExtra(EXTRA_REMINDER_ID, reminder.id)
         launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return PendingIntent.getActivity(
@@ -156,24 +159,26 @@ object AndroidNotifications {
 
     private fun action(context: Context, reminder: Reminder, action: String, label: String): Notification.Action {
         val intent = Intent(context, ReminderActionReceiver::class.java)
-            .setData(Uri.parse("reminder://action/${reminder.id}/${reminder.revision}/$action"))
+            .setData("reminder://action/${reminder.id}/${reminder.revision}/$action".toUri())
             .putExtra(EXTRA_REMINDER_ID, reminder.id)
             .putExtra(EXTRA_REVISION, reminder.revision)
             .putExtra(EXTRA_ACTION, action)
-        val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        val pi = if (action == ReminderActionNames.SNOOZE_HOUR) {
-            PendingIntent.getBroadcast(context, 0, intent, flags)
-        } else {
-            intent.setClassName(context.packageName,
-                "com.github.rtgitsrc.reminder.app.android.NotificationActionActivity")
-            PendingIntent.getActivity(context, 0, intent, flags)
+        val pendingIntent = PendingIntent.getBroadcast(
+            context,
+            0,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+        val builder = Notification.Action.Builder(null, label, pendingIntent)
+        if (Build.VERSION.SDK_INT >= 31) {
+            builder.setAuthenticationRequired(true)
         }
-        return Notification.Action.Builder(null, label, pi).build()
+        return builder.build()
     }
 
     fun dismissIntent(context: Context, firingToken: String): PendingIntent {
         val intent = Intent(context, UrgentDismissReceiver::class.java)
-            .setData(Uri.parse("reminder://dismiss/$firingToken"))
+            .setData("reminder://dismiss/$firingToken".toUri())
             .putExtra(EXTRA_SESSION_TOKEN, firingToken)
         return PendingIntent.getBroadcast(
             context,
@@ -185,8 +190,9 @@ object AndroidNotifications {
 
 }
 
-private fun Reminder.effectiveMillis(): Long =
-    (snoozedUntil ?: scheduledAt).toEpochMilliseconds()
+private fun Reminder.effectiveMillis(): Long {
+    return (snoozedUntil ?: scheduledAt).toEpochMilliseconds()
+}
 
 /** Thin wrapper so the notification builder can record posted metadata. */
 object NotificationMetaRegistry {
