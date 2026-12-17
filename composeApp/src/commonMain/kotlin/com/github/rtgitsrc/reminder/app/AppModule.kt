@@ -32,7 +32,7 @@ private object UuidGenerator : IdGenerator {
 }
 
 private object CurrentAppInfo : AppInfo {
-    override val version: String = "0.6.0"
+    override val version: String = "0.6.1"
 }
 
 val appModule: Module = module {
