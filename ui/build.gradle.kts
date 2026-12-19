@@ -25,6 +25,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(project(":domain"))
+            implementation("com.github.rtgitsrc:glass")
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)

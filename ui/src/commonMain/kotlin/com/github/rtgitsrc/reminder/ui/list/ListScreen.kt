@@ -48,24 +48,26 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.rtgitsrc.glass.components.GlassCheckbox
+import com.github.rtgitsrc.glass.components.GlassPillButton
+import com.github.rtgitsrc.glass.components.IconGlassButton
+import com.github.rtgitsrc.glass.components.SectionLabel
+import com.github.rtgitsrc.glass.icons.GlassIcons
+import com.github.rtgitsrc.glass.icons.Icon
+import com.github.rtgitsrc.glass.surface.GlassSurface
+import com.github.rtgitsrc.glass.theme.LocalGlassColors
 import com.github.rtgitsrc.reminder.domain.list.GroupLabel
 import com.github.rtgitsrc.reminder.domain.model.Level
 import com.github.rtgitsrc.reminder.domain.model.Reminder
 import com.github.rtgitsrc.reminder.domain.model.effectiveTime
 import com.github.rtgitsrc.reminder.domain.model.isPending
-import com.github.rtgitsrc.reminder.ui.components.GlassCheckbox
-import com.github.rtgitsrc.reminder.ui.components.GlassPillButton
-import com.github.rtgitsrc.reminder.ui.components.IconGlassButton
-import com.github.rtgitsrc.reminder.ui.components.SectionLabel
 import com.github.rtgitsrc.reminder.ui.format.formatDayMonth
 import com.github.rtgitsrc.reminder.ui.format.formatLongDate
 import com.github.rtgitsrc.reminder.ui.format.formatShortDate
 import com.github.rtgitsrc.reminder.ui.format.formatTime
 import com.github.rtgitsrc.reminder.ui.format.repeatSummary
 import com.github.rtgitsrc.reminder.ui.format.weekdayLong
-import com.github.rtgitsrc.reminder.ui.glass.AppIcon
-import com.github.rtgitsrc.reminder.ui.glass.GlassSurface
-import com.github.rtgitsrc.reminder.ui.glass.Icon
+import com.github.rtgitsrc.reminder.ui.icons.ReminderIcons
 import com.github.rtgitsrc.reminder.ui.platform.LocalPermissionUi
 import com.github.rtgitsrc.reminder.ui.resources.Res
 import com.github.rtgitsrc.reminder.ui.resources.action_rejected
@@ -101,7 +103,6 @@ import com.github.rtgitsrc.reminder.ui.resources.save_failed
 import com.github.rtgitsrc.reminder.ui.resources.saved_scheduling_failed
 import com.github.rtgitsrc.reminder.ui.resources.series_ended_message
 import com.github.rtgitsrc.reminder.ui.resources.settings
-import com.github.rtgitsrc.reminder.ui.theme.LocalReminderColors
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
 
@@ -119,7 +120,7 @@ fun ListScreen(
     onRetryScheduling: () -> Unit,
     onDismissError: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     val permissionUi = LocalPermissionUi.current
     var pendingDelete by remember { mutableStateOf<Reminder?>(null) }
     var confirmDeleteFinished by remember { mutableStateOf(false) }
@@ -129,7 +130,7 @@ fun ListScreen(
     Column(Modifier.fillMaxSize()) {
         if (state.schedulingFailed) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp)) {
-                com.github.rtgitsrc.reminder.ui.components.WarnText(stringResource(Res.string.saved_scheduling_failed))
+                com.github.rtgitsrc.glass.components.WarnText(stringResource(Res.string.saved_scheduling_failed))
                 TextButton(onClick = onRetryScheduling) { Text(stringResource(Res.string.retry_scheduling)) }
             }
         }
@@ -159,7 +160,7 @@ fun ListScreen(
                     }
                     if (state.notificationWindowExhausted) {
                         item {
-                            com.github.rtgitsrc.reminder.ui.components.WarnText(
+                            com.github.rtgitsrc.glass.components.WarnText(
                                 stringResource(Res.string.notification_window_warning),
                             )
                         }
@@ -209,7 +210,7 @@ fun ListScreen(
                             cornerRadius = CornerRadius(24.dp.toPx(), 24.dp.toPx()),
                         )
                     }
-                    Icon(AppIcon.PLUS, tint = colors.onAccent, size = 26.dp)
+                    Icon(GlassIcons.Plus, tint = colors.onAccent, size = 26.dp)
                 }
             }
         }
@@ -267,7 +268,7 @@ fun ListScreen(
 
 @Composable
 private fun ListHeader(today: kotlinx.datetime.LocalDate?, onSettings: () -> Unit) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     Column(Modifier.padding(bottom = 4.dp)) {
         Row(
             Modifier.fillMaxWidth(),
@@ -291,7 +292,7 @@ private fun ListHeader(today: kotlinx.datetime.LocalDate?, onSettings: () -> Uni
                 }
             }
             IconGlassButton(
-                icon = AppIcon.GEAR,
+                icon = GlassIcons.Gear,
                 contentDescription = stringResource(Res.string.settings),
                 onClick = onSettings,
             )
@@ -307,7 +308,7 @@ private fun GroupHeader(
     pendingCount: Int,
     onDeleteFinished: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     val text = when (label) {
         GroupLabel.Pending -> stringResource(Res.string.group_pending)
         GroupLabel.Today -> stringResource(Res.string.group_today)
@@ -367,7 +368,7 @@ private fun ReminderRowItem(
             false
         },
     )
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     SwipeToDismissBox(
         state = dismissState,
         enableDismissFromStartToEnd = isRtl,
@@ -413,7 +414,7 @@ private fun ReminderRowItem(
                 contentAlignment = AbsoluteAlignment.CenterRight,
             ) {
                 Icon(
-                    AppIcon.TRASH,
+                    GlassIcons.Trash,
                     tint = colors.error,
                     size = 22.dp,
                     modifier = Modifier.padding(horizontal = 24.dp),
@@ -443,7 +444,7 @@ private fun ReminderRow(
     onCheckedChange: (Boolean) -> Unit,
     onRepeat: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     val effective = reminder.effectiveTime
     val local = effective.toLocalDateTime(zone)
     val pending = reminder.isPending(now)
@@ -505,14 +506,14 @@ private fun ReminderRow(
                 }
                 Text(
                     text = timeText,
-                    color = if (pending) colors.urgent else colors.textDim,
+                    color = if (pending) colors.error else colors.textDim,
                     fontSize = 12.sp,
                 )
                 val repeat = reminder.repeat
                 if (repeat != null) {
                     Spacer(Modifier.height(5.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(AppIcon.REPEAT, tint = colors.textDim, size = 15.dp)
+                        Icon(ReminderIcons.Repeat, tint = colors.textDim, size = 15.dp)
                         Spacer(Modifier.width(6.dp))
                         Text(
                             text = repeatSummary(repeat),
@@ -535,12 +536,12 @@ private fun ReminderRow(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 when (reminder.level) {
-                    Level.IMPORTANT -> Icon(AppIcon.INFO, tint = colors.accent, size = 19.dp)
-                    Level.URGENT -> Icon(AppIcon.BOLT, tint = colors.urgent, size = 19.dp)
+                    Level.IMPORTANT -> Icon(GlassIcons.Info, tint = colors.accent, size = 19.dp)
+                    Level.URGENT -> Icon(ReminderIcons.Bolt, tint = colors.error, size = 19.dp)
                     Level.NORMAL -> Unit
                 }
                 if (warning != null) {
-                    Icon(AppIcon.WARNING, tint = colors.warning, size = 18.dp)
+                    Icon(GlassIcons.Warning, tint = colors.warning, size = 18.dp)
                 }
             }
         }
@@ -549,7 +550,7 @@ private fun ReminderRow(
 
 @Composable
 private fun NotificationsOffBanner(onOpenSettings: () -> Unit) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     GlassSurface(Modifier.fillMaxWidth(), cornerRadius = 20) {
         Row(
             Modifier
@@ -557,7 +558,7 @@ private fun NotificationsOffBanner(onOpenSettings: () -> Unit) {
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(AppIcon.WARNING, tint = colors.warning, size = 18.dp)
+            Icon(GlassIcons.Warning, tint = colors.warning, size = 18.dp)
             Spacer(Modifier.width(10.dp))
             Text(
                 text = stringResource(Res.string.notifications_off),
@@ -584,7 +585,7 @@ private fun ConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = colors.background,

@@ -53,6 +53,7 @@ dependencies {
     implementation(project(":domain"))
     implementation(project(":platform"))
     implementation(project(":ui"))
+    implementation("com.github.rtgitsrc:glass")
     implementation(compose.runtime)
     implementation(compose.foundation)
     implementation(compose.material3)

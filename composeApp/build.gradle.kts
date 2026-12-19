@@ -32,6 +32,7 @@ kotlin {
             implementation(project(":domain"))
             implementation(project(":data"))
             implementation(project(":ui"))
+            implementation("com.github.rtgitsrc:glass")
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)

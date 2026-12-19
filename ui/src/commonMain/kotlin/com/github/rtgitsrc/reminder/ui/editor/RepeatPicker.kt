@@ -18,7 +18,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
@@ -41,17 +40,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.rtgitsrc.glass.components.DimText
+import com.github.rtgitsrc.glass.components.SectionLabel
+import com.github.rtgitsrc.glass.icons.GlassIcons
+import com.github.rtgitsrc.glass.icons.Icon
+import com.github.rtgitsrc.glass.surface.GlassSurface
+import com.github.rtgitsrc.glass.surface.sceneBackground
+import com.github.rtgitsrc.glass.theme.LocalGlassColors
 import com.github.rtgitsrc.reminder.domain.model.RepeatRule
 import com.github.rtgitsrc.reminder.domain.model.RepeatUnit
-import com.github.rtgitsrc.reminder.ui.components.DimText
-import com.github.rtgitsrc.reminder.ui.components.SectionLabel
 import com.github.rtgitsrc.reminder.ui.format.formatDayMonth
 import com.github.rtgitsrc.reminder.ui.format.formatTime
 import com.github.rtgitsrc.reminder.ui.format.repeatSummary
-import com.github.rtgitsrc.reminder.ui.glass.AppIcon
-import com.github.rtgitsrc.reminder.ui.glass.GlassSurface
-import com.github.rtgitsrc.reminder.ui.glass.Icon
-import com.github.rtgitsrc.reminder.ui.glass.sceneBackground
+import com.github.rtgitsrc.reminder.ui.icons.ReminderIcons
 import com.github.rtgitsrc.reminder.ui.resources.Res
 import com.github.rtgitsrc.reminder.ui.resources.cancel
 import com.github.rtgitsrc.reminder.ui.resources.done
@@ -91,7 +92,6 @@ import com.github.rtgitsrc.reminder.ui.resources.weekday_initial_sunday
 import com.github.rtgitsrc.reminder.ui.resources.weekday_initial_thursday
 import com.github.rtgitsrc.reminder.ui.resources.weekday_initial_tuesday
 import com.github.rtgitsrc.reminder.ui.resources.weekday_initial_wednesday
-import com.github.rtgitsrc.reminder.ui.theme.LocalReminderColors
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -111,7 +111,7 @@ fun RepeatPickerOverlay(
     onWeekday: (DayOfWeek) -> Unit,
     onUntil: (LocalDate?) -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     var showUntilPicker by remember { mutableStateOf(false) }
 
     BackHandler(onBack = onCancel)
@@ -304,7 +304,7 @@ fun RepeatPickerOverlay(
                             fontSize = 14.sp,
                         )
                         Spacer(Modifier.width(6.dp))
-                        Icon(AppIcon.CHEVRON_RIGHT, tint = colors.textDim, size = 18.dp)
+                        Icon(GlassIcons.ChevronRight, tint = colors.textDim, size = 18.dp)
                     }
                 }
 
@@ -325,7 +325,7 @@ fun RepeatPickerOverlay(
                             .padding(horizontal = 18.dp, vertical = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(AppIcon.REPEAT, tint = colors.accent, size = 20.dp)
+                        Icon(ReminderIcons.Repeat, tint = colors.accent, size = 20.dp)
                         Spacer(Modifier.width(12.dp))
                         Column {
                             Text(
@@ -385,7 +385,7 @@ private fun FrequencyChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     Box(
         modifier = modifier
             .height(64.dp)
@@ -419,7 +419,7 @@ private fun WeekdayChip(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     val letter = stringResource(
         when (day) {
             DayOfWeek.MONDAY -> Res.string.weekday_initial_monday
@@ -459,7 +459,7 @@ private fun WeekdayChip(
 
 @Composable
 private fun StepButton(label: String, onClick: () -> Unit) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     Box(
         Modifier
             .size(38.dp)

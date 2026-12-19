@@ -24,6 +24,15 @@ Debug APK: `androidApp/build/outputs/apk/debug/androidApp-debug.apk`.
 `local.properties` is machine-local and ignored. Configure `sdk.dir` there, or
 set `ANDROID_HOME`, on a different machine.
 
+## Glass design system
+
+The shared glass UI (theme presets, glass surfaces, stroke icons and common
+components) lives in the sibling repo `../glass` and is consumed as a Gradle
+composite build via `includeBuild("../glass")` in `settings.gradle.kts`.
+Clone `rt-git-src/glass` next to this repo; without `../glass` Gradle fails to
+resolve `com.github.rtgitsrc:glass`. Kotlin, AGP and Compose Multiplatform
+versions in `gradle/libs.versions.toml` are bumped in both repos together.
+
 ## Run on iOS
 
 On a Mac with Xcode 26 or newer, open `iosApp/iosApp.xcodeproj`, select the **iosApp** scheme, set your signing team, and run. Deployment target is
@@ -48,7 +57,7 @@ checks are listed in [docs/REFACTORING.md](docs/REFACTORING.md).
 | `domain`     | Models, recurrence, atomic action transformations, grouping, boundary calculation, capability decisions and interfaces |
 | `data`       | Room KMP database, transactional repository, local settings and lenient YAML codec                                     |
 | `platform`   | Android alarms/notifications/sessions, iOS notification scheduling and Swift bridge contracts, backup file access      |
-| `ui`         | Shared screens, editor-owned repeat picker, glass components, preset themes, ViewModels and picker launchers           |
+| `ui`         | Shared screens, editor-owned repeat picker, ViewModels and picker launchers                                            |
 | `composeApp` | Composition root, Koin setup, navigation and exported iOS framework                                                    |
 | `androidApp` | Android application, activities, manifest and entry-point wiring                                                       |
 | `iosApp`     | Swift shell, notification delegate, background refresh and AlarmKit/App Intent implementation                          |

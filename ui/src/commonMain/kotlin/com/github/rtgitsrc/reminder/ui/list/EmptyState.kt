@@ -24,11 +24,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.github.rtgitsrc.reminder.ui.components.IconGlassButton
-import com.github.rtgitsrc.reminder.ui.components.PrimaryButton
-import com.github.rtgitsrc.reminder.ui.glass.AppIcon
-import com.github.rtgitsrc.reminder.ui.glass.GlassSurface
-import com.github.rtgitsrc.reminder.ui.glass.Icon
+import com.github.rtgitsrc.glass.components.IconGlassButton
+import com.github.rtgitsrc.glass.components.PrimaryButton
+import com.github.rtgitsrc.glass.icons.GlassIcons
+import com.github.rtgitsrc.glass.icons.Icon
+import com.github.rtgitsrc.glass.surface.GlassSurface
+import com.github.rtgitsrc.glass.theme.LocalGlassColors
+import com.github.rtgitsrc.reminder.ui.icons.ReminderIcons
 import com.github.rtgitsrc.reminder.ui.resources.Res
 import com.github.rtgitsrc.reminder.ui.resources.app_name
 import com.github.rtgitsrc.reminder.ui.resources.create_reminder
@@ -37,7 +39,6 @@ import com.github.rtgitsrc.reminder.ui.resources.empty_line_two
 import com.github.rtgitsrc.reminder.ui.resources.empty_tagline
 import com.github.rtgitsrc.reminder.ui.resources.empty_title
 import com.github.rtgitsrc.reminder.ui.resources.settings
-import com.github.rtgitsrc.reminder.ui.theme.LocalReminderColors
 import kotlinx.datetime.LocalDate
 import org.jetbrains.compose.resources.stringResource
 
@@ -47,7 +48,7 @@ fun EmptyState(
     onCreate: () -> Unit,
     today: LocalDate?,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     Column(Modifier.fillMaxSize()) {
         Row(
             Modifier
@@ -71,7 +72,7 @@ fun EmptyState(
                 )
             }
             IconGlassButton(
-                icon = AppIcon.GEAR,
+                icon = GlassIcons.Gear,
                 contentDescription = stringResource(Res.string.settings),
                 onClick = onSettings,
             )
@@ -109,7 +110,7 @@ fun EmptyState(
             PrimaryButton(
                 text = stringResource(Res.string.create_reminder),
                 modifier = Modifier.fillMaxWidth(0.78f),
-                leadingIcon = AppIcon.PLUS,
+                leadingIcon = GlassIcons.Plus,
                 onClick = onCreate,
             )
         }
@@ -118,7 +119,7 @@ fun EmptyState(
 
 @Composable
 private fun EmptyIllustration() {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     Box(
         Modifier
             .width(230.dp)
@@ -146,7 +147,7 @@ private fun EmptyIllustration() {
                             )
                         }
                         Icon(
-                            AppIcon.CHECK,
+                            GlassIcons.Check,
                             tint = colors.accent,
                             size = 18.dp,
                             modifier = Modifier.align(Alignment.Center),
@@ -174,7 +175,7 @@ private fun EmptyIllustration() {
         ) {
             GlassSurface(Modifier.matchParentSize(), cornerRadius = 25) {
                 Icon(
-                    AppIcon.BELL,
+                    ReminderIcons.Bell,
                     tint = colors.accent,
                     size = 30.dp,
                     modifier = Modifier.align(Alignment.Center),

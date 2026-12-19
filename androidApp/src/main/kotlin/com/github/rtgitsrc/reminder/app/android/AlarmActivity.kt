@@ -23,6 +23,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.lifecycleScope
+import com.github.rtgitsrc.glass.surface.GlassBackdrop
 import com.github.rtgitsrc.reminder.domain.settings.SettingsStore
 import com.github.rtgitsrc.reminder.domain.settings.ThemeColour
 import com.github.rtgitsrc.reminder.platform.android.ACTION_SESSION_ENDED
@@ -33,7 +34,6 @@ import com.github.rtgitsrc.reminder.platform.android.UrgentAlarmController
 import com.github.rtgitsrc.reminder.platform.android.UrgentSessionManager
 import com.github.rtgitsrc.reminder.ui.alarm.AlarmScreen
 import com.github.rtgitsrc.reminder.ui.alarm.AlarmViewModel
-import com.github.rtgitsrc.reminder.ui.glass.GlassBackdrop
 import com.github.rtgitsrc.reminder.ui.theme.ReminderTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
