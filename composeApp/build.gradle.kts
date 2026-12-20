@@ -32,7 +32,6 @@ kotlin {
             implementation(project(":domain"))
             implementation(project(":data"))
             implementation(project(":ui"))
-            implementation("com.github.rtgitsrc:glass")
             implementation(compose.runtime)
             implementation(compose.foundation)
             implementation(compose.material3)
@@ -47,6 +46,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.glass)
         }
     }
 }
