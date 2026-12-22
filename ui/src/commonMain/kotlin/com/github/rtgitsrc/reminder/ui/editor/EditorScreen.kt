@@ -42,24 +42,27 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.rtgitsrc.glass.components.DimText
+import com.github.rtgitsrc.glass.components.ErrorText
+import com.github.rtgitsrc.glass.components.GlassField
+import com.github.rtgitsrc.glass.components.RadioDot
+import com.github.rtgitsrc.glass.components.SectionLabel
+import com.github.rtgitsrc.glass.components.SelectableRow
+import com.github.rtgitsrc.glass.components.WarnText
+import com.github.rtgitsrc.glass.icons.GlassIcon
+import com.github.rtgitsrc.glass.icons.GlassIcons
+import com.github.rtgitsrc.glass.icons.Icon
+import com.github.rtgitsrc.glass.surface.GlassSurface
+import com.github.rtgitsrc.glass.theme.LocalGlassColors
 import com.github.rtgitsrc.reminder.domain.model.Level
 import com.github.rtgitsrc.reminder.domain.schedule.DowngradeReason
 import com.github.rtgitsrc.reminder.domain.schedule.SchedulingResult
 import com.github.rtgitsrc.reminder.domain.schedule.capabilityDowngradeReason
-import com.github.rtgitsrc.reminder.ui.components.DimText
-import com.github.rtgitsrc.reminder.ui.components.ErrorText
-import com.github.rtgitsrc.reminder.ui.components.GlassField
-import com.github.rtgitsrc.reminder.ui.components.RadioDot
-import com.github.rtgitsrc.reminder.ui.components.SectionLabel
-import com.github.rtgitsrc.reminder.ui.components.SelectableRow
-import com.github.rtgitsrc.reminder.ui.components.WarnText
 import com.github.rtgitsrc.reminder.ui.format.formatDayMonth
 import com.github.rtgitsrc.reminder.ui.format.formatShortDate
 import com.github.rtgitsrc.reminder.ui.format.formatTime
 import com.github.rtgitsrc.reminder.ui.format.repeatSummary
-import com.github.rtgitsrc.reminder.ui.glass.AppIcon
-import com.github.rtgitsrc.reminder.ui.glass.GlassSurface
-import com.github.rtgitsrc.reminder.ui.glass.Icon
+import com.github.rtgitsrc.reminder.ui.icons.ReminderIcons
 import com.github.rtgitsrc.reminder.ui.platform.LocalPermissionUi
 import com.github.rtgitsrc.reminder.ui.resources.Res
 import com.github.rtgitsrc.reminder.ui.resources.alert_level_label
@@ -103,7 +106,6 @@ import com.github.rtgitsrc.reminder.ui.resources.title_required
 import com.github.rtgitsrc.reminder.ui.resources.until_invalid
 import com.github.rtgitsrc.reminder.ui.resources.urgent_unavailable_warning
 import com.github.rtgitsrc.reminder.ui.resources.weekly_adjusted_hint
-import com.github.rtgitsrc.reminder.ui.theme.LocalReminderColors
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
@@ -133,7 +135,7 @@ fun EditorScreen(
     onDelete: () -> Unit,
     onReload: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     val focusManager = LocalFocusManager.current
     val permissionUi = LocalPermissionUi.current
     var showDatePicker by remember { mutableStateOf(false) }
@@ -244,14 +246,14 @@ fun EditorScreen(
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     ScheduleTile(
                         modifier = Modifier.weight(1f),
-                        icon = AppIcon.CALENDAR,
+                        icon = ReminderIcons.Calendar,
                         label = stringResource(Res.string.date_label),
                         value = formatShortDate(state.date, showYear = true),
                         onClick = { showDatePicker = true },
                     )
                     ScheduleTile(
                         modifier = Modifier.weight(1f),
-                        icon = AppIcon.CLOCK,
+                        icon = ReminderIcons.Clock,
                         label = stringResource(Res.string.time_label),
                         value = formatTime(state.time),
                         onClick = { showTimePicker = true },
@@ -272,7 +274,7 @@ fun EditorScreen(
                             .padding(horizontal = 18.dp, vertical = 18.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Icon(AppIcon.REPEAT, tint = colors.accent, size = 21.dp)
+                        Icon(ReminderIcons.Repeat, tint = colors.accent, size = 21.dp)
                         Spacer(Modifier.width(14.dp))
                         Text(
                             text = stringResource(Res.string.repeat_label),
@@ -288,7 +290,7 @@ fun EditorScreen(
                             fontSize = 12.sp,
                         )
                         Spacer(Modifier.width(6.dp))
-                        Icon(AppIcon.CHEVRON_RIGHT, tint = colors.textDim, size = 18.dp)
+                        Icon(GlassIcons.ChevronRight, tint = colors.textDim, size = 18.dp)
                     }
                 }
 
@@ -401,7 +403,7 @@ fun EditorScreen(
                         contentAlignment = Alignment.Center,
                     ) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(AppIcon.TRASH, tint = colors.error, size = 19.dp)
+                            Icon(GlassIcons.Trash, tint = colors.error, size = 19.dp)
                             Spacer(Modifier.width(8.dp))
                             Text(
                                 text = stringResource(Res.string.delete_reminder),
@@ -505,12 +507,12 @@ fun EditorScreen(
 @Composable
 private fun ScheduleTile(
     modifier: Modifier,
-    icon: AppIcon,
+    icon: GlassIcon,
     label: String,
     value: String,
     onClick: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     GlassSurface(
         modifier = modifier
             .heightIn(min = 74.dp),
@@ -542,14 +544,14 @@ private fun LevelOption(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     SelectableRow(selected = selected, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 when (level) {
-                    Level.NORMAL -> AppIcon.BELL
-                    Level.IMPORTANT -> AppIcon.INFO
-                    Level.URGENT -> AppIcon.BOLT
+                    Level.NORMAL -> ReminderIcons.Bell
+                    Level.IMPORTANT -> GlassIcons.Info
+                    Level.URGENT -> ReminderIcons.Bolt
                 },
                 tint = if (selected) colors.accent else colors.textDim,
                 size = 21.dp,
@@ -575,7 +577,7 @@ private fun LevelOption(
 
 @Composable
 private fun CapabilityWarning(message: String, action: String, onAction: () -> Unit) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     GlassSurface(Modifier.fillMaxWidth(), cornerRadius = 18) {
         Row(
             Modifier
@@ -583,7 +585,7 @@ private fun CapabilityWarning(message: String, action: String, onAction: () -> U
                 .padding(horizontal = 14.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Icon(AppIcon.WARNING, tint = colors.warning, size = 18.dp)
+            Icon(GlassIcons.Warning, tint = colors.warning, size = 18.dp)
             Spacer(Modifier.width(10.dp))
             Text(
                 text = message,

@@ -32,22 +32,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.rtgitsrc.glass.components.DimText
+import com.github.rtgitsrc.glass.components.RadioDot
+import com.github.rtgitsrc.glass.components.SectionLabel
+import com.github.rtgitsrc.glass.components.SelectableRow
+import com.github.rtgitsrc.glass.icons.GlassIcon
+import com.github.rtgitsrc.glass.icons.GlassIcons
+import com.github.rtgitsrc.glass.icons.Icon
+import com.github.rtgitsrc.glass.surface.GlassSurface
+import com.github.rtgitsrc.glass.theme.LocalGlassColors
 import com.github.rtgitsrc.reminder.domain.model.Level
 import com.github.rtgitsrc.reminder.domain.settings.ThemeColour
-import com.github.rtgitsrc.reminder.ui.components.DimText
-import com.github.rtgitsrc.reminder.ui.components.RadioDot
-import com.github.rtgitsrc.reminder.ui.components.SectionLabel
-import com.github.rtgitsrc.reminder.ui.components.SelectableRow
-import com.github.rtgitsrc.reminder.ui.glass.AppIcon
-import com.github.rtgitsrc.reminder.ui.glass.GlassSurface
-import com.github.rtgitsrc.reminder.ui.glass.Icon
+import com.github.rtgitsrc.reminder.ui.icons.ReminderIcons
 import com.github.rtgitsrc.reminder.ui.platform.rememberCreateYamlLauncher
 import com.github.rtgitsrc.reminder.ui.platform.rememberOpenYamlLauncher
 import com.github.rtgitsrc.reminder.ui.resources.Res
@@ -83,8 +85,7 @@ import com.github.rtgitsrc.reminder.ui.resources.settings
 import com.github.rtgitsrc.reminder.ui.resources.theme_colour
 import com.github.rtgitsrc.reminder.ui.resources.used_for_new
 import com.github.rtgitsrc.reminder.ui.resources.version
-import com.github.rtgitsrc.reminder.ui.theme.LocalReminderColors
-import com.github.rtgitsrc.reminder.ui.theme.seedColour
+import com.github.rtgitsrc.reminder.ui.theme.toGlassPalette
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -99,7 +100,7 @@ fun SettingsScreen(
     onConsumeEvent: () -> Unit,
     suggestedBackupName: () -> String,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     var snackbar by remember { mutableStateOf<String?>(null) }
     var showRestoreFailed by remember { mutableStateOf(false) }
     var snackbarKey by remember { mutableStateOf(0) }
@@ -240,7 +241,7 @@ fun SettingsScreen(
             GlassSurface(Modifier.fillMaxWidth(), cornerRadius = 24) {
                 Column {
                     SettingsActionRow(
-                        icon = AppIcon.UPLOAD,
+                        icon = GlassIcons.Upload,
                         title = stringResource(Res.string.backup),
                         description = stringResource(Res.string.backup_desc),
                         enabled = !state.busy,
@@ -254,7 +255,7 @@ fun SettingsScreen(
                             .background(colors.textDim.copy(alpha = 0.12f)),
                     )
                     SettingsActionRow(
-                        icon = AppIcon.DOWNLOAD,
+                        icon = GlassIcons.Download,
                         title = stringResource(Res.string.restore),
                         description = stringResource(Res.string.restore_desc),
                         enabled = !state.busy,
@@ -272,7 +273,7 @@ fun SettingsScreen(
                         .padding(horizontal = 15.dp, vertical = 14.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(AppIcon.BELL, tint = colors.accent, size = 20.dp)
+                    Icon(ReminderIcons.Bell, tint = colors.accent, size = 20.dp)
                     Spacer(Modifier.width(12.dp))
                     Text(
                         text = stringResource(Res.string.app_name),
@@ -332,14 +333,14 @@ private fun SettingsLevelRow(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     SelectableRow(selected = selected, onClick = onClick) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
                 when (level) {
-                    Level.NORMAL -> AppIcon.BELL
-                    Level.IMPORTANT -> AppIcon.INFO
-                    Level.URGENT -> AppIcon.BOLT
+                    Level.NORMAL -> ReminderIcons.Bell
+                    Level.IMPORTANT -> GlassIcons.Info
+                    Level.URGENT -> ReminderIcons.Bolt
                 },
                 tint = if (selected) colors.accent else colors.textDim,
                 size = 21.dp,
@@ -366,7 +367,7 @@ private fun ThemeSwatch(
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     val name = themeLabel(preset)
     val shape = RoundedCornerShape(18.dp)
     Box(
@@ -394,10 +395,10 @@ private fun ThemeSwatch(
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.matchParentSize()) {
-                    drawCircle(color = seedColour(preset))
+                    drawCircle(color = preset.toGlassPalette().light.seed)
                 }
                 if (selected) {
-                    Icon(AppIcon.CHECK, tint = Color(0xFF30213F), size = 18.dp)
+                    Icon(GlassIcons.Check, tint = colors.onSeed, size = 18.dp)
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -413,13 +414,13 @@ private fun ThemeSwatch(
 
 @Composable
 private fun SettingsActionRow(
-    icon: AppIcon,
+    icon: GlassIcon,
     title: String,
     description: String,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     Row(
         Modifier
             .fillMaxWidth()
@@ -439,7 +440,7 @@ private fun SettingsActionRow(
             )
             Text(text = description, color = colors.textDim, fontSize = 12.sp)
         }
-        Icon(AppIcon.CHEVRON_RIGHT, tint = colors.textDim, size = 18.dp)
+        Icon(GlassIcons.ChevronRight, tint = colors.textDim, size = 18.dp)
     }
 }
 

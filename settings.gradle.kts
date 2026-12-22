@@ -27,6 +27,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "Reminder"
 
+includeBuild("../glass")
+
 include(":domain")
 include(":data")
 include(":platform")

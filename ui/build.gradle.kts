@@ -40,6 +40,7 @@ kotlin {
             implementation(libs.kotlinx.coroutines.core)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
+            implementation(libs.glass)
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)

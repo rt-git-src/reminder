@@ -1,4 +1,5 @@
 [versions]
+app = "0.6.3"
 gradle = "9.9.3"
 agp = "9.5.3"
 kotlin = "2.5.0"
@@ -24,6 +25,7 @@ minSdk = "26"
 targetSdk = "37"
 
 [libraries]
+glass = { module = "com.github.rtgitsrc:glass" }
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }

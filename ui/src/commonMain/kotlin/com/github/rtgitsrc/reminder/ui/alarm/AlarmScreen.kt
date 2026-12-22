@@ -27,14 +27,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.github.rtgitsrc.glass.components.ErrorText
+import com.github.rtgitsrc.glass.icons.GlassIcon
+import com.github.rtgitsrc.glass.icons.GlassIcons
+import com.github.rtgitsrc.glass.icons.Icon
+import com.github.rtgitsrc.glass.surface.GlassSurface
+import com.github.rtgitsrc.glass.theme.LocalGlassColors
 import com.github.rtgitsrc.reminder.domain.model.Reminder
 import com.github.rtgitsrc.reminder.domain.model.effectiveTime
-import com.github.rtgitsrc.reminder.ui.components.ErrorText
 import com.github.rtgitsrc.reminder.ui.format.formatLongDate
 import com.github.rtgitsrc.reminder.ui.format.formatTime
-import com.github.rtgitsrc.reminder.ui.glass.AppIcon
-import com.github.rtgitsrc.reminder.ui.glass.GlassSurface
-import com.github.rtgitsrc.reminder.ui.glass.Icon
+import com.github.rtgitsrc.reminder.ui.icons.ReminderIcons
 import com.github.rtgitsrc.reminder.ui.resources.Res
 import com.github.rtgitsrc.reminder.ui.resources.alarm_repeat
 import com.github.rtgitsrc.reminder.ui.resources.alarm_urgent
@@ -42,7 +45,6 @@ import com.github.rtgitsrc.reminder.ui.resources.done
 import com.github.rtgitsrc.reminder.ui.resources.in_one_hour
 import com.github.rtgitsrc.reminder.ui.resources.save_failed
 import com.github.rtgitsrc.reminder.ui.resources.tomorrow
-import com.github.rtgitsrc.reminder.ui.theme.LocalReminderColors
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -69,13 +71,13 @@ fun AlarmScreen(
             Column(Modifier.fillMaxWidth().heightIn(max = actionHeight).verticalScroll(rememberScrollState())) {
                 if (error) ErrorText(stringResource(Res.string.save_failed))
                 if (reminder.repeat != null) {
-                    AlarmAction(stringResource(Res.string.alarm_repeat), AppIcon.REPEAT, true, onRepeat)
+                    AlarmAction(stringResource(Res.string.alarm_repeat), ReminderIcons.Repeat, true, onRepeat)
                 } else {
-                    AlarmAction(stringResource(Res.string.done), AppIcon.CHECK, true, onDone)
+                    AlarmAction(stringResource(Res.string.done), GlassIcons.Check, true, onDone)
                     Spacer(Modifier.height(16.dp))
-                    AlarmAction(stringResource(Res.string.in_one_hour), AppIcon.CLOCK, false, onInOneHour)
+                    AlarmAction(stringResource(Res.string.in_one_hour), ReminderIcons.Clock, false, onInOneHour)
                     Spacer(Modifier.height(16.dp))
-                    AlarmAction(stringResource(Res.string.tomorrow), AppIcon.CALENDAR, false, onTomorrow)
+                    AlarmAction(stringResource(Res.string.tomorrow), ReminderIcons.Calendar, false, onTomorrow)
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -85,7 +87,7 @@ fun AlarmScreen(
 
 @Composable
 private fun AlarmDetails(reminder: Reminder, zone: TimeZone, modifier: Modifier) {
-    val colors = LocalReminderColors.current
+    val colors = LocalGlassColors.current
     val local = reminder.effectiveTime.toLocalDateTime(zone)
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(Modifier.height(16.dp))
@@ -94,11 +96,11 @@ private fun AlarmDetails(reminder: Reminder, zone: TimeZone, modifier: Modifier)
                 drawRoundRect(colors.accentSoft, cornerRadius = CornerRadius(16.dp.toPx(), 16.dp.toPx()))
             }
             Row(Modifier.padding(horizontal = 14.dp, vertical = 9.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(AppIcon.BOLT, tint = colors.urgent, size = 16.dp)
+                Icon(ReminderIcons.Bolt, tint = colors.error, size = 16.dp)
                 Spacer(Modifier.width(6.dp))
                 Text(
                     text = stringResource(Res.string.alarm_urgent),
-                    color = colors.urgent,
+                    color = colors.error,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
@@ -115,7 +117,7 @@ private fun AlarmDetails(reminder: Reminder, zone: TimeZone, modifier: Modifier)
                 drawCircle(colors.accent.copy(alpha = 0.12f))
                 drawCircle(colors.accentSoft, radius = 66.dp.toPx())
             }
-            Icon(AppIcon.BELL, tint = colors.accent, size = 54.dp)
+            Icon(ReminderIcons.Bell, tint = colors.accent, size = 54.dp)
         }
         Spacer(Modifier.height(20.dp))
         Text(
@@ -133,8 +135,8 @@ private fun AlarmDetails(reminder: Reminder, zone: TimeZone, modifier: Modifier)
 }
 
 @Composable
-private fun AlarmAction(text: String, icon: AppIcon, primary: Boolean, onClick: () -> Unit) {
-    val colors = LocalReminderColors.current
+private fun AlarmAction(text: String, icon: GlassIcon, primary: Boolean, onClick: () -> Unit) {
+    val colors = LocalGlassColors.current
     val tint = if (primary) colors.onAccent else colors.text
     val content: @Composable () -> Unit = {
         Row(
