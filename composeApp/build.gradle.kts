@@ -8,6 +8,27 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
 }
 
+val appVersion = libs.versions.app.get()
+val appVersionDir = layout.buildDirectory.dir("generated/appVersion/commonMain/kotlin")
+val generateAppVersion = tasks.register("generateAppVersion") {
+    description = ""
+    inputs.property("version", appVersion)
+    outputs.dir(appVersionDir)
+    doLast {
+        val file = appVersionDir.get()
+            .file("com/github/rtgitsrc/reminder/app/AppVersion.kt")
+            .asFile
+        file.parentFile.mkdirs()
+        file.writeText(
+            """
+            package com.github.rtgitsrc.reminder.app
+
+            internal const val APP_VERSION = "$appVersion"
+            """.trimIndent() + "\n",
+        )
+    }
+}
+
 kotlin {
     android {
         namespace = "com.github.rtgitsrc.reminder.app"
@@ -27,6 +48,9 @@ kotlin {
     }
 
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateAppVersion.map { appVersionDir.get().asFile })
+        }
         commonMain.dependencies {
             api(project(":platform"))
             implementation(project(":domain"))
