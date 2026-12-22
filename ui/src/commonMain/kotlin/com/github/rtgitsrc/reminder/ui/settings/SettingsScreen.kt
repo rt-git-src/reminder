@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -399,7 +398,7 @@ private fun ThemeSwatch(
                     drawCircle(color = preset.toGlassPalette().light.seed)
                 }
                 if (selected) {
-                    Icon(GlassIcons.Check, tint = Color(0xFF30213F), size = 18.dp)
+                    Icon(GlassIcons.Check, tint = colors.onSeed, size = 18.dp)
                 }
             }
             Spacer(Modifier.height(8.dp))
