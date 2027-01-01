@@ -325,17 +325,17 @@ struct ReminderAlarmMetadata: AlarmMetadata {
 
 struct AlarmActionIntent: LiveActivityIntent {
     static var title: LocalizedStringResource {
-        resolvedLocalizedResource("alarm_action_intent_title")
+        "alarm_action_intent_title"
     }
     static var authenticationPolicy: IntentAuthenticationPolicy = .requiresAuthentication
 
-    @Parameter(title: resolvedLocalizedResource("alarm_param_reminder_id"))
+    @Parameter(title: "alarm_param_reminder_id")
     var reminderId: String
 
-    @Parameter(title: resolvedLocalizedResource("alarm_param_revision"))
+    @Parameter(title: "alarm_param_revision")
     var revision: String
 
-    @Parameter(title: resolvedLocalizedResource("alarm_param_action"))
+    @Parameter(title: "alarm_param_action")
     var action: String
 
     init() {}
@@ -363,13 +363,13 @@ struct AlarmActionIntent: LiveActivityIntent {
 // Snoozing is deliberately the only unauthenticated reminder mutation.
 struct AlarmSnoozeIntent: LiveActivityIntent {
     static var title: LocalizedStringResource {
-        resolvedLocalizedResource("alarm_snooze_intent_title")
+        "alarm_snooze_intent_title"
     }
     static var authenticationPolicy: IntentAuthenticationPolicy = .alwaysAllowed
 
-    @Parameter(title: resolvedLocalizedResource("alarm_param_reminder_id"))
+    @Parameter(title: "alarm_param_reminder_id")
     var reminderId: String
-    @Parameter(title: resolvedLocalizedResource("alarm_param_revision"))
+    @Parameter(title: "alarm_param_revision")
     var revision: String
 
     init() {}
