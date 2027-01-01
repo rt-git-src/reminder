@@ -1,62 +1,96 @@
 package com.github.rtgitsrc.reminder.app
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.window.ComposeUIViewController
+import com.github.rtgitsrc.reminder.domain.actions.ReminderActions
+import com.github.rtgitsrc.reminder.domain.events.RefreshBus
 import com.github.rtgitsrc.reminder.platform.ios.IosAlarmCompletion
 import com.github.rtgitsrc.reminder.platform.ios.IosNavigationState
+import com.github.rtgitsrc.reminder.platform.ios.IosPermissionChecker
 import com.github.rtgitsrc.reminder.platform.ios.IosUrgentAlarmBridge
+import com.github.rtgitsrc.reminder.platform.ios.currentIosUrgentAlarmBridge
+import com.github.rtgitsrc.reminder.platform.ios.registerIosUrgentAlarmBridge
 import com.github.rtgitsrc.reminder.ui.platform.LocalPermissionUi
 import com.github.rtgitsrc.reminder.ui.platform.PermissionUi
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
-import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UserNotifications.UNUserNotificationCenter
+import platform.UserNotifications.UNAuthorizationOptionAlert
+import platform.UserNotifications.UNAuthorizationOptionBadge
+import platform.UserNotifications.UNAuthorizationOptionSound
 
-/** Called from Swift before any shared service is used. */
+/** Called from Swift before any shared service is used. Idempotent. */
 fun initIosKoin(urgentBridge: IosUrgentAlarmBridge?) {
-    if (KoinPlatform.getKoinOrNull() == null) {
+    val created = KoinPlatform.getKoinOrNull() == null
+    if (created) {
         startKoin {
             modules(appModules())
-            if (urgentBridge != null) modules(module { single<IosUrgentAlarmBridge> { urgentBridge } })
+        }
+    }
+    registerIosUrgentAlarmBridge(urgentBridge)
+    if (created) {
+        KoinPlatform.getKoin().get<IosPermissionChecker>().refreshAsync()
+    }
+}
+
+fun MainViewController(urgentBridge: IosUrgentAlarmBridge?) = run {
+    initIosKoin(urgentBridge)
+    val koin = KoinPlatform.getKoin()
+    val navigation = koin.get<IosNavigationState>()
+    val permissionUi = IosPermissionUi()
+    ComposeUIViewController {
+        CompositionLocalProvider(LocalPermissionUi provides permissionUi) {
+            ReminderApp(editorEvents = navigation.editorIds)
         }
     }
 }
 
-fun MainViewController(urgentBridge: IosUrgentAlarmBridge?) = ComposeUIViewController {
-    initIosKoin(urgentBridge)
-    val editorId by KoinPlatform.getKoin().get<IosNavigationState>().editorId.collectAsState()
-    CompositionLocalProvider(LocalPermissionUi provides IosPermissionUi(urgentBridge)) {
-        ReminderApp(initialEditorId = editorId)
-    }
-}
+private class IosPermissionUi : PermissionUi {
 
-private class IosPermissionUi(
-    private val bridge: IosUrgentAlarmBridge?,
-) : PermissionUi {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    private fun afterPermissionChange() {
+        val koin = KoinPlatform.getKoinOrNull() ?: return
+        scope.launch {
+            try {
+                koin.get<ReminderActions>().reconcileNow()
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Scheduling failures are surfaced through the shared state flow.
+            }
+            koin.get<RefreshBus>().ping()
+        }
+    }
 
     override fun requestNotifications() {
         UNUserNotificationCenter.currentNotificationCenter()
             .requestAuthorizationWithOptions(
-                options = platform.UserNotifications.UNAuthorizationOptionAlert
-                        or platform.UserNotifications.UNAuthorizationOptionSound
-                        or platform.UserNotifications.UNAuthorizationOptionBadge,
-            ) { _, _ -> }
+                options = UNAuthorizationOptionAlert or
+                        UNAuthorizationOptionSound or
+                        UNAuthorizationOptionBadge,
+            ) { _, _ -> afterPermissionChange() }
     }
 
     override fun requestExactAlarm() = Unit
 
     override fun requestUrgentAlarm() {
-        val active = bridge
+        val active = currentIosUrgentAlarmBridge()
         if (active != null && active.isAvailable() && !active.isAuthorized()) {
             active.requestAuthorization(object : IosAlarmCompletion {
-                override fun complete(success: Boolean) = Unit
+                override fun complete(success: Boolean, error: String?) = afterPermissionChange()
             })
         } else {
+            // AlarmKit is unavailable (iOS 17-25) or was already denied: send the
+            // user to Settings instead of leaving the Urgent selection silent.
             openAppSettings()
         }
     }

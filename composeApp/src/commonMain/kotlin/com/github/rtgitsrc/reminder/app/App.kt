@@ -32,12 +32,17 @@ import com.github.rtgitsrc.reminder.ui.platform.LocalPermissionUi
 import com.github.rtgitsrc.reminder.ui.settings.SettingsScreen
 import com.github.rtgitsrc.reminder.ui.settings.SettingsViewModel
 import com.github.rtgitsrc.reminder.ui.theme.ReminderTheme
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collect
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 @Composable
-fun ReminderApp(initialEditorId: String? = null) {
+fun ReminderApp(
+    initialEditorId: String? = null,
+    editorEvents: Flow<String>? = null,
+) {
     val settingsStore = koinInject<SettingsStore>()
     val actions = koinInject<ReminderActions>()
     val theme by settingsStore.themeColour.collectAsStateWithLifecycle(initialValue = ThemeColour.LAVENDER)
@@ -58,6 +63,15 @@ fun ReminderApp(initialEditorId: String? = null) {
                 LaunchedEffect(initialEditorId) {
                     if (!initialEditorId.isNullOrBlank()) {
                         navController.navigate(EditorRoute(initialEditorId))
+                    }
+                }
+                if (editorEvents != null) {
+                    LaunchedEffect(editorEvents) {
+                        editorEvents.collect { id ->
+                            if (id.isNotBlank()) {
+                                navController.navigate(EditorRoute(id)) { launchSingleTop = true }
+                            }
+                        }
                     }
                 }
                 NavHost(

@@ -1,0 +1,15 @@
+/* Strings used by Kotlin platform code and Swift notification/AlarmKit integration. */
+"action_done" = "Done";
+"action_snooze_hour" = "In 1 hour";
+"action_tomorrow" = "Tomorrow";
+"action_repeat" = "Repeat";
+"notification_no_title" = "(No title)";
+"notification_fallback_body" = "Reminder";
+"alarm_stop" = "Stop";
+"alarm_repeat" = "Repeat";
+"alarm_snooze_hour" = "In 1 hour";
+"alarm_action_intent_title" = "Reminder action";
+"alarm_snooze_intent_title" = "Snooze reminder";
+"alarm_param_reminder_id" = "Reminder id";
+"alarm_param_revision" = "Revision";
+"alarm_param_action" = "Action";

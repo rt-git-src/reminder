@@ -7,20 +7,22 @@ import com.github.rtgitsrc.reminder.platform.ios.IosBackupFileStore
 import com.github.rtgitsrc.reminder.platform.ios.IosNavigationState
 import com.github.rtgitsrc.reminder.platform.ios.IosPermissionChecker
 import com.github.rtgitsrc.reminder.platform.ios.IosReminderScheduler
-import com.github.rtgitsrc.reminder.platform.ios.IosUrgentAlarmBridge
+import com.github.rtgitsrc.reminder.platform.ios.IosUrgentBridgeHolder
 import org.koin.core.module.Module
 import org.koin.dsl.module
+import org.koin.dsl.onClose
 
 actual fun platformModule(): Module = module {
+    single { IosUrgentBridgeHolder() }
     single { IosNavigationState() }
-    single { IosPermissionChecker(getOrNull<IosUrgentAlarmBridge>()) }
+    single { IosPermissionChecker(get<IosUrgentBridgeHolder>()) } onClose { it?.close() }
     single<PermissionChecker> { get<IosPermissionChecker>() }
     single<ReminderScheduler> {
         IosReminderScheduler(
             repository = get(),
             clock = get(),
             permissions = get(),
-            bridge = getOrNull<IosUrgentAlarmBridge>(),
+            bridgeHolder = get<IosUrgentBridgeHolder>(),
         )
     }
     single { IosBackupFileStore() }

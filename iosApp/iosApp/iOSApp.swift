@@ -7,24 +7,19 @@ import ComposeApp
 @main
 struct iOSApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var delegate
-    @Environment(\.scenePhase) private var scenePhase
 
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .ignoresSafeArea(.all)
-                .onChange(of: scenePhase) { _, phase in
-                    if phase == .active {
-                        MainViewControllerKt.initIosKoin(urgentBridge: AlarmKitBridge())
-                        IosBackgroundRefresh.shared.run { _ in }
-                    }
-                }
         }
     }
 }
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     private let alarmKitBridge = AlarmKitBridge()
+    private var foregroundRefresh: IosBackgroundWork?
+    private var handledInitialActivation = false
 
     func application(
         _ application: UIApplication,
@@ -75,12 +70,27 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
 
     func applicationDidBecomeActive(_ application: UIApplication) {
         MainViewControllerKt.initIosKoin(urgentBridge: alarmKitBridge)
-        IosBackgroundRefresh.shared.run { _ in }
+        // The Compose root reconciles on initial launch; refresh on later activations.
+        if handledInitialActivation {
+            runForegroundRefresh()
+        } else {
+            handledInitialActivation = true
+        }
+    }
+
+    func applicationDidEnterBackground(_ application: UIApplication) {
+        foregroundRefresh?.cancel()
+        foregroundRefresh = nil
     }
 
     func applicationSignificantTimeChange(_ application: UIApplication) {
         MainViewControllerKt.initIosKoin(urgentBridge: alarmKitBridge)
-        IosBackgroundRefresh.shared.run { _ in }
+        runForegroundRefresh()
+    }
+
+    private func runForegroundRefresh() {
+        foregroundRefresh?.cancel()
+        foregroundRefresh = IosBackgroundRefresh.shared.run { _ in }
     }
 
     private func scheduleBackgroundRefresh() {

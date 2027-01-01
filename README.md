@@ -35,7 +35,7 @@ versions in `gradle/libs.versions.toml` are bumped in both repos together.
 
 ## Run on iOS
 
-On a Mac with Xcode 26 or newer, open `iosApp/iosApp.xcodeproj`, select the **iosApp** scheme, set your signing team, and run. Deployment target is
+On a Mac with Xcode 26.1 or newer, open `iosApp/iosApp.xcodeproj`, select the **iosApp** scheme, set your signing team, and run. Deployment target is
 iOS 17.
 The Xcode build phase invokes the Gradle wrapper to build `ComposeApp`.
 AlarmKit is conditionally used on iOS 26+.
@@ -46,9 +46,32 @@ xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp \
   -sdk iphonesimulator -configuration Debug build
 ```
 
-**iOS compilation and runtime behavior await platform verification:** development
-and Android verification took place on Linux without Xcode. The remaining iOS
-checks are listed in [docs/REFACTORING.md](docs/REFACTORING.md).
+**iOS compilation and runtime behavior await platform verification:** local
+checks ran on an Intel Mac with Xcode 16 (iOS 18 SDK), which cannot compile the
+Kotlin/Native Apple targets or exercise iOS 26 AlarmKit. The manual GitHub
+Actions workflow below is set up to build the actual `iphoneos` archive with
+Xcode 26 (not yet executed here). Runtime checks still need a physical device
+or signed simulator build.
+
+### Build an unsigned IPA with GitHub Actions
+
+The **Build iOS IPA (unsigned)** workflow (`.github/workflows/ios-ipa.yml`) is
+started manually: open **Actions → Build iOS IPA (unsigned) → Run workflow**.
+It runs on GitHub's `macos-26` arm64 runner, prefers the runner's Xcode 26.6
+installation when present and otherwise falls back to the newest installed
+Xcode (or the current selection), requires Xcode 26.1 or newer (for the iOS
+26.1 SDK), checks out the sibling `rt-git-src/glass` repository at the `glass_ref` input (`master` by
+default), runs the Xcode archive build, and uploads the artifact
+**Reminder-unsigned.ipa** (a standalone IPA, not a zip).
+
+The IPA is unsigned and requires no Apple secrets, but it must be re-signed
+with your own signing certificate and provisioning profile before installing
+on a device (or use the Xcode Run action for simulator/device builds). The
+time-sensitive notification entitlement remains in
+`iosApp/iosApp/Reminder.entitlements` for signed builds. AlarmKit on a real
+device requires `NSAlarmKitUsageDescription` in `Info.plist` (already present)
+and the user granting runtime authorization; when unavailable or not
+authorized, the app falls back to a Time Sensitive notification.
 
 ## Modules
 
@@ -74,10 +97,17 @@ YAML is readable by its destination/provider, including reminder titles and note
 Android OS backup includes the database (reminders/settings), excluding runtime
 alarm/session preferences; scheduling is rebuilt after restoration.
 
-System notifications and iOS AlarmKit presentations use generic reminder text.
-Android's urgent screen hides title/notes while locked and reveals them after
-unlocking. Snooze is available without unlocking; Done, Tomorrow and Repeat require
-unlocking. Full details are available inside the unlocked app on both platforms.
+System notifications and the Android urgent screen show the reminder title and
+notes (with localized fallbacks when blank), including over the lock screen.
+iOS AlarmKit alerts show the reminder title only (they have no notes/body
+field). Snooze / In 1 hour is available without unlocking; Done, Tomorrow and
+Repeat require unlocking. Tapping a notification opens the reminder's editor.
+Full details are available inside the app on both platforms. On iOS,
+AlarmKit's custom secondary App Intent is only delivered after the device's
+first unlock following a restart (an OS restriction); until then the system
+Stop control and physical buttons can dismiss the alert, but the custom
+secondary action cannot stop or run it. That behavior still needs physical
+device verification on iOS 26.1+.
 
 If persistence succeeds but scheduling fails, the app preserves the write and
 offers **Retry scheduling** on the list. That retries reconciliation, not the write.

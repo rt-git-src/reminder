@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.github.rtgitsrc.reminder.platform.ios
 
 import com.github.rtgitsrc.reminder.domain.actions.ReminderActions
@@ -12,6 +14,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.mp.KoinPlatform
+import platform.UserNotifications.UNNotificationDefaultActionIdentifier
 import platform.UserNotifications.UNNotificationResponse
 import platform.darwin.dispatch_async
 import platform.darwin.dispatch_get_main_queue
@@ -61,8 +64,8 @@ object IosNotificationResponseHandler {
         val revision = request.content.userInfo["revision"] as? String
         if (id == null || revision == null) {
             completion()
-        } else if (response.actionIdentifier == "UNNotificationDefaultActionIdentifier") {
-            KoinPlatform.getKoin().get<IosNavigationState>().editorId.value = id
+        } else if (response.actionIdentifier == UNNotificationDefaultActionIdentifier) {
+            KoinPlatform.getKoin().get<IosNavigationState>().openEditor(id)
             completion()
         } else {
             startWork({ completion() }) { dispatchAction(id, revision, response.actionIdentifier) }

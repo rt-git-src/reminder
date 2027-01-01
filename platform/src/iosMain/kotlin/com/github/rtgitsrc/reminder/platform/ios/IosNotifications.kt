@@ -6,6 +6,8 @@ import com.github.rtgitsrc.reminder.domain.model.effectiveTime
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.datetime.number
 import kotlinx.datetime.toLocalDateTime
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSTimeZone
 import platform.UserNotifications.UNCalendarNotificationTrigger
@@ -36,35 +38,35 @@ object IosNotifications {
         val center = UNUserNotificationCenter.currentNotificationCenter()
         val done = UNNotificationAction.actionWithIdentifier(
             IosNotificationAction.DONE,
-            "Done",
+            IosStrings.get("action_done"),
             UNNotificationActionOptionAuthenticationRequired,
         )
         val snooze = UNNotificationAction.actionWithIdentifier(
             IosNotificationAction.SNOOZE_HOUR,
-            "In 1 hour",
-            0u,
+            IosStrings.get("action_snooze_hour"),
+            0uL,
         )
         val tomorrow = UNNotificationAction.actionWithIdentifier(
             IosNotificationAction.TOMORROW,
-            "Tomorrow",
+            IosStrings.get("action_tomorrow"),
             UNNotificationActionOptionAuthenticationRequired,
         )
         val repeat = UNNotificationAction.actionWithIdentifier(
             IosNotificationAction.REPEAT,
-            "Repeat",
+            IosStrings.get("action_repeat"),
             UNNotificationActionOptionAuthenticationRequired,
         )
         val oneOff = UNNotificationCategory.categoryWithIdentifier(
             IosNotificationAction.CATEGORY_ONE_OFF,
             listOf(done, snooze, tomorrow),
             emptyList<String>(),
-            0u,
+            0uL,
         )
         val repeating = UNNotificationCategory.categoryWithIdentifier(
             IosNotificationAction.CATEGORY_REPEATING,
             listOf(repeat),
             emptyList<String>(),
-            0u,
+            0uL,
         )
         center.setNotificationCategories(setOf(oneOff, repeating))
     }
@@ -85,8 +87,8 @@ object IosNotifications {
     ): Boolean = suspendCancellableCoroutine { continuation ->
         ensureCategories()
         val content = UNMutableNotificationContent().apply {
-            title = reminder.title.ifBlank { "(No title)" }
-            body = reminder.notes.ifBlank { "Reminder" }
+            title = reminder.title.ifBlank { IosStrings.get("notification_no_title") }
+            body = reminder.notes.ifBlank { IosStrings.get("notification_fallback_body") }
             sound = UNNotificationSound.defaultSound()
             categoryIdentifier = if (reminder.repeat != null) {
                 IosNotificationAction.CATEGORY_REPEATING
@@ -98,7 +100,7 @@ object IosNotifications {
             } else {
                 UNNotificationInterruptionLevelActive
             }
-            userInfo = mapOf(
+            userInfo = mapOf<Any?, Any?>(
                 "reminderId" to reminder.id,
                 "revision" to reminder.revision,
             )
@@ -114,6 +116,7 @@ object IosNotifications {
             minute = local.minute.toLong()
             second = local.second.toLong()
             timeZone = NSTimeZone.timeZoneForSecondsFromGMT(0)
+            calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian)
         }
         val trigger = UNCalendarNotificationTrigger.triggerWithDateMatchingComponents(
             dateComponents = components,
