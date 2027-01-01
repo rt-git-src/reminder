@@ -10,13 +10,13 @@ import platform.Foundation.NSCalendar
 import platform.Foundation.NSCalendarIdentifierGregorian
 import platform.Foundation.NSDateComponents
 import platform.Foundation.NSTimeZone
+import platform.Foundation.timeZoneForSecondsFromGMT
 import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationAction
 import platform.UserNotifications.UNNotificationActionOptionAuthenticationRequired
 import platform.UserNotifications.UNNotificationCategory
-import platform.UserNotifications.UNNotificationInterruptionLevelActive
-import platform.UserNotifications.UNNotificationInterruptionLevelTimeSensitive
+import platform.UserNotifications.UNNotificationInterruptionLevel
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNUserNotificationCenter
@@ -87,22 +87,28 @@ object IosNotifications {
     ): Boolean = suspendCancellableCoroutine { continuation ->
         ensureCategories()
         val content = UNMutableNotificationContent().apply {
-            title = reminder.title.ifBlank { IosStrings.get("notification_no_title") }
-            body = reminder.notes.ifBlank { IosStrings.get("notification_fallback_body") }
-            sound = UNNotificationSound.defaultSound()
-            categoryIdentifier = if (reminder.repeat != null) {
-                IosNotificationAction.CATEGORY_REPEATING
-            } else {
-                IosNotificationAction.CATEGORY_ONE_OFF
-            }
-            interruptionLevel = if (level == Level.IMPORTANT) {
-                UNNotificationInterruptionLevelTimeSensitive
-            } else {
-                UNNotificationInterruptionLevelActive
-            }
-            userInfo = mapOf<Any?, Any?>(
-                "reminderId" to reminder.id,
-                "revision" to reminder.revision,
+            setTitle(reminder.title.ifBlank { IosStrings.get("notification_no_title") })
+            setBody(reminder.notes.ifBlank { IosStrings.get("notification_fallback_body") })
+            setSound(UNNotificationSound.defaultSound())
+            setCategoryIdentifier(
+                if (reminder.repeat != null) {
+                    IosNotificationAction.CATEGORY_REPEATING
+                } else {
+                    IosNotificationAction.CATEGORY_ONE_OFF
+                },
+            )
+            setInterruptionLevel(
+                if (level == Level.IMPORTANT) {
+                    UNNotificationInterruptionLevel.UNNotificationInterruptionLevelTimeSensitive
+                } else {
+                    UNNotificationInterruptionLevel.UNNotificationInterruptionLevelActive
+                },
+            )
+            setUserInfo(
+                mapOf<Any?, Any?>(
+                    "reminderId" to reminder.id,
+                    "revision" to reminder.revision,
+                ),
             )
         }
         val effective = reminder.effectiveTime

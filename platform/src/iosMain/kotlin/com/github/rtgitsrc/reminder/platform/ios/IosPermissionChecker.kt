@@ -42,8 +42,10 @@ class IosPermissionChecker internal constructor(
 
     override fun canUseFullScreenAlarm(): Boolean = false
 
-    override fun canUseUrgentAlarm(): Boolean =
-        bridge?.isAvailable() == true && bridge.isAuthorized()
+    override fun canUseUrgentAlarm(): Boolean {
+        val bridge = bridge ?: return false
+        return bridge.isAvailable() && bridge.isAuthorized()
+    }
 
     suspend fun refresh() {
         val settings = awaitSettings() ?: return
