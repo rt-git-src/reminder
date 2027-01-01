@@ -10,6 +10,7 @@ import platform.Foundation.NSLocale
 import platform.Foundation.NSTimeZone
 import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
+import platform.Foundation.timeZoneForSecondsFromGMT
 
 internal actual fun localizedDate(date: LocalDate, pattern: String): String =
     NSDateFormatter().apply {
