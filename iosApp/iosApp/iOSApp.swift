@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     ) -> Bool {
         // Koin, Room, scheduler bridges and action handlers are ready before any
         // launch task, notification response or background task runs.
-        MainViewControllerKt.initIosKoin(urgentBridge: alarmKitBridge)
+        MainViewControllerKt.startIosKoin(urgentBridge: alarmKitBridge)
         UNUserNotificationCenter.current().delegate = self
         registerBackgroundRefresh()
         return true
@@ -38,7 +38,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         didReceive response: UNNotificationResponse,
         withCompletionHandler completionHandler: @escaping () -> Void
     ) {
-        MainViewControllerKt.initIosKoin(urgentBridge: alarmKitBridge)
+        MainViewControllerKt.startIosKoin(urgentBridge: alarmKitBridge)
         IosNotificationResponseHandler.shared.handleResponse(response: response) {
             completionHandler()
         }
@@ -57,7 +57,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             forTaskWithIdentifier: "com.github.rtgitsrc.reminder.refresh",
             using: nil
         ) { task in
-            MainViewControllerKt.initIosKoin(urgentBridge: self.alarmKitBridge)
+            MainViewControllerKt.startIosKoin(urgentBridge: self.alarmKitBridge)
             let work = IosBackgroundRefresh.shared.run { success in
                 task.expirationHandler = nil
                 task.setTaskCompleted(success: success.boolValue)
@@ -69,7 +69,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {
-        MainViewControllerKt.initIosKoin(urgentBridge: alarmKitBridge)
+        MainViewControllerKt.startIosKoin(urgentBridge: alarmKitBridge)
         // The Compose root reconciles on initial launch; refresh on later activations.
         if handledInitialActivation {
             runForegroundRefresh()
@@ -84,7 +84,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 
     func applicationSignificantTimeChange(_ application: UIApplication) {
-        MainViewControllerKt.initIosKoin(urgentBridge: alarmKitBridge)
+        MainViewControllerKt.startIosKoin(urgentBridge: alarmKitBridge)
         runForegroundRefresh()
     }
 

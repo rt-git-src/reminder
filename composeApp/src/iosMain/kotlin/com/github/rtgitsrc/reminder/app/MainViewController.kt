@@ -22,13 +22,13 @@ import org.koin.mp.KoinPlatform
 import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
-import platform.UserNotifications.UNUserNotificationCenter
 import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionSound
+import platform.UserNotifications.UNUserNotificationCenter
 
 /** Called from Swift before any shared service is used. Idempotent. */
-fun initIosKoin(urgentBridge: IosUrgentAlarmBridge?) {
+fun startIosKoin(urgentBridge: IosUrgentAlarmBridge?) {
     val created = KoinPlatform.getKoinOrNull() == null
     if (created) {
         startKoin {
@@ -42,7 +42,7 @@ fun initIosKoin(urgentBridge: IosUrgentAlarmBridge?) {
 }
 
 fun MainViewController(urgentBridge: IosUrgentAlarmBridge?) = run {
-    initIosKoin(urgentBridge)
+    startIosKoin(urgentBridge)
     val koin = KoinPlatform.getKoin()
     val navigation = koin.get<IosNavigationState>()
     val permissionUi = IosPermissionUi()

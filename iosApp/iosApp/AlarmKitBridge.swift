@@ -348,7 +348,7 @@ struct AlarmActionIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         stopRingingAlarm(id: reminderId)
-        MainViewControllerKt.initIosKoin(urgentBridge: AlarmKitBridge())
+        MainViewControllerKt.startIosKoin(urgentBridge: AlarmKitBridge())
         await withCheckedContinuation { continuation in
             IosAppIntentHandler.shared.perform(
                 reminderId: reminderId,
@@ -380,7 +380,7 @@ struct AlarmSnoozeIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         stopRingingAlarm(id: reminderId)
-        MainViewControllerKt.initIosKoin(urgentBridge: AlarmKitBridge())
+        MainViewControllerKt.startIosKoin(urgentBridge: AlarmKitBridge())
         await withCheckedContinuation { continuation in
             IosAppIntentHandler.shared.perform(
                 reminderId: reminderId, revision: revision, action: "snooze_hour"
