@@ -69,11 +69,11 @@ jobs:
             echo "No /Applications/Xcode*.app found; using existing selection" >&2
           fi
           xcode-select -p
-          XCODE_VERSION="$(xcodebuild -version | head -n 1)"
+          XCODE_VERSION_OUTPUT="$(xcodebuild -version)"
+          XCODE_VERSION="$(printf '%s\n' "$XCODE_VERSION_OUTPUT" | awk 'NR==1')"
           echo "$XCODE_VERSION"
-          read -r XCODE_MAJOR XCODE_MINOR <<EOF
-          $(xcodebuild -version | awk 'NR==1 {split($2, parts, "."); print parts[1], parts[2]}')
-          EOF
+          XCODE_NUMBER="$(printf '%s\n' "$XCODE_VERSION_OUTPUT" | awk 'NR==1 {print $2}')"
+          IFS=. read -r XCODE_MAJOR XCODE_MINOR _ <<< "$XCODE_NUMBER"
           if [ -z "${XCODE_MAJOR:-}" ] || [ -z "${XCODE_MINOR:-}" ] ||
              [ "$XCODE_MAJOR" -lt 26 ] ||
              { [ "$XCODE_MAJOR" -eq 26 ] && [ "$XCODE_MINOR" -lt 1 ]; }; then
